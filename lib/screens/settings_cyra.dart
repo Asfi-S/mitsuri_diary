@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import '../data/mitsuri_backup.dart';
 import '../data/mitsuri_restore.dart';
 import '../data/asfin_memory.dart';
+import '../services/celestium_chest.dart';
 
 class SettingsCyra extends StatefulWidget {
   const SettingsCyra({super.key});
@@ -17,6 +18,18 @@ class SettingsCyra extends StatefulWidget {
 
 class _SettingsCyraState extends State<SettingsCyra> {
   bool _processing = false;
+  String? _currentPin;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPin();
+  }
+
+  Future<void> _loadPin() async {
+    _currentPin = await CelestiumChest().loadPin();
+    setState(() {});
+  }
 
   // ---------------------------------------------------------------------------
   // ---------------------------- БЕКАП ----------------------------------------
@@ -39,7 +52,6 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
     try {
       final file = await MitsuriBackup.createBackup(password);
-
       _toast("Бекап створено!\n${file.path.split('/').last}");
     } catch (e) {
       _toast("Помилка створення бекапу: $e");
@@ -86,6 +98,53 @@ class _SettingsCyraState extends State<SettingsCyra> {
   }
 
   // ---------------------------------------------------------------------------
+  // ---------------------------- PIN-код --------------------------------------
+  // ---------------------------------------------------------------------------
+
+  Future<void> _setPin() async {
+    final ctrl = TextEditingController();
+
+    final pin = await _askPassword(
+      title: "Встановити PIN",
+      hint: "Введи новий PIN",
+      controller: ctrl,
+    );
+
+    if (pin == null || pin.isEmpty) return;
+
+    await CelestiumChest().savePin(pin);
+    _toast("PIN збережено!");
+
+    _loadPin();
+  }
+
+  Future<void> _removePin() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Видалити PIN?"),
+        content: const Text("Доступ до щоденника буде без захисту."),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("Скасувати"),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("Видалити"),
+          ),
+        ],
+      ),
+    );
+
+    if (ok == true) {
+      await CelestiumChest().clearPin();
+      _toast("PIN видалено!");
+      _loadPin();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // ---------------------------- ВИДАЛЕННЯ ВСІХ -------------------------------
   // ---------------------------------------------------------------------------
 
@@ -96,12 +155,12 @@ class _SettingsCyraState extends State<SettingsCyra> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text("Очистити всі записи?"),
-        content: const Text("Це незворотна дія. Усі нотатки буде видалено."),
+        content:
+        const Text("Це незворотна дія. Усі нотатки буде знищено."),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text("Скасувати"),
-          ),
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("Скасувати")),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             child: const Text("Видалити"),
@@ -124,7 +183,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
     required String title,
     required String hint,
     required TextEditingController controller,
-  }) async {
+  }) {
     return showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
@@ -136,13 +195,11 @@ class _SettingsCyraState extends State<SettingsCyra> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Скасувати"),
-          ),
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Скасувати")),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text("ОК"),
-          ),
+              onPressed: () => Navigator.pop(context, controller.text.trim()),
+              child: const Text("ОК")),
         ],
       ),
     );
@@ -182,6 +239,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
               children: [
                 const SizedBox(height: 10),
 
+                // --------------------- Бекап ---------------------
                 _buildItem(
                   icon: Icons.backup_rounded,
                   color: Colors.pinkAccent,
@@ -200,6 +258,27 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
                 const Divider(height: 32),
 
+                // --------------------- PIN -----------------------
+                _buildItem(
+                  icon: Icons.lock_rounded,
+                  color: Colors.blueAccent,
+                  title: "Встановити / змінити PIN",
+                  subtitle: "Поточний PIN: ${_currentPin == null ? "немає" : "встановлений"}",
+                  onTap: _setPin,
+                ),
+
+                if (_currentPin != null)
+                  _buildItem(
+                    icon: Icons.lock_open_rounded,
+                    color: Colors.orange,
+                    title: "Видалити PIN",
+                    subtitle: "Повернути відкритий доступ",
+                    onTap: _removePin,
+                  ),
+
+                const Divider(height: 32),
+
+                // --------------------- Очистка -------------------
                 _buildItem(
                   icon: Icons.delete_forever,
                   color: Colors.redAccent,
@@ -214,8 +293,9 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   child: Text(
                     "© 2025 Asfinian Studio",
                     style: TextStyle(
-                      color:
-                      scheme.brightness == Brightness.dark ? Colors.white70 : Colors.black54,
+                      color: scheme.brightness == Brightness.dark
+                          ? Colors.white70
+                          : Colors.black54,
                       fontSize: 12,
                     ),
                   ),
@@ -224,9 +304,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
             ),
 
             if (_processing)
-              const Center(
-                child: CircularProgressIndicator(),
-              ),
+              const Center(child: CircularProgressIndicator()),
           ],
         ),
       ),

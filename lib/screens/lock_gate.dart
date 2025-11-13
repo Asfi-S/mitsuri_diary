@@ -1,10 +1,9 @@
-// lib/screens/lock_gate.dart
-
 import 'package:flutter/material.dart';
 import '../services/celestium_chest.dart';
 
 class LockGate extends StatefulWidget {
   final Widget child;
+
   const LockGate({super.key, required this.child});
 
   @override
@@ -13,8 +12,9 @@ class LockGate extends StatefulWidget {
 
 class _LockGateState extends State<LockGate> {
   final _pinCtrl = TextEditingController();
-  final _chest = CelestiumChest();
   String? _savedPin;
+  bool _loading = true;
+  bool _wrongPin = false;
 
   @override
   void initState() {
@@ -23,46 +23,59 @@ class _LockGateState extends State<LockGate> {
   }
 
   Future<void> _loadPin() async {
-    final p = await _chest.loadPin();
-    setState(() => _savedPin = p);
+    final chest = CelestiumChest();
+    _savedPin = await chest.loadPin();
+    setState(() => _loading = false);
   }
 
-  Future<void> _tryUnlock() async {
-    if (_pinCtrl.text == _savedPin) {
+  Future<void> _checkPin() async {
+    if (_pinCtrl.text.trim() == _savedPin) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => widget.child),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Невірний PIN")),
-      );
+      setState(() => _wrongPin = true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    // Якщо PIN ще не створено → просто запускаємо додаток
     if (_savedPin == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return widget.child;
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Введи PIN")),
+      appBar: AppBar(
+        title: const Text("Введи PIN"),
+        centerTitle: true,
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(24.0),
         child: Column(
           children: [
             TextField(
               controller: _pinCtrl,
+              keyboardType: TextInputType.number,
               obscureText: true,
-              decoration: const InputDecoration(labelText: "PIN"),
-              onSubmitted: (_) => _tryUnlock(),
+              maxLength: 6,
+              decoration: InputDecoration(
+                labelText: "PIN-код",
+                errorText: _wrongPin ? "Невірний PIN" : null,
+              ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: _tryUnlock,
-              child: const Text("Розблокувати"),
-            ),
+              onPressed: _checkPin,
+              child: const Text("Увійти"),
+            )
           ],
         ),
       ),

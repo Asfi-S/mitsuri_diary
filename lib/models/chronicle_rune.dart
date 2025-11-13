@@ -1,28 +1,21 @@
-// lib/models/chronicle_rune.dart
-class RuneOfMemory {
-  final String idAstrum;     // унікальний ID
-  final String temaAura;     // заголовок
-  final String tekstSercya;  // текст
-  final DateTime chasVytisku; // дата/час
+class ChronicleRune {
+  final String id;
+  final String label;
 
-  RuneOfMemory({
-    required this.idAstrum,
-    required this.temaAura,
-    required this.tekstSercya,
-    required this.chasVytisku,
+  ChronicleRune({
+    required this.id,
+    required this.label,
   });
 
   Map<String, dynamic> toJson() => {
-    'id': idAstrum,
-    't': temaAura,
-    'b': tekstSercya,
-    'd': chasVytisku.toIso8601String(),
+    "id": id,
+    "label": label,
   };
 
-  factory RuneOfMemory.fromJson(Map<String, dynamic> j) => RuneOfMemory(
-    idAstrum: j['id'] as String,
-    temaAura: (j['t'] as String?) ?? '',
-    tekstSercya: (j['b'] as String?) ?? '',
-    chasVytisku: DateTime.parse(j['d'] as String),
-  );
+  factory ChronicleRune.fromJson(Map<String, dynamic> json) {
+    return ChronicleRune(
+      id: json["id"],
+      label: json["label"],
+    );
+  }
 }

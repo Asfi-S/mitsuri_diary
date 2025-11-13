@@ -4,74 +4,64 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart' as crypto;
+import 'package:cryptography/cryptography.dart' as crypto;
 import 'package:encrypt/encrypt.dart';
 
-/// MitsuriCipher — сакральний шифр Асфінії.
-/// Використовується для:
-///  • шифрування бекапів (.mitsu)
-///  • розшифрування бекапів
-///
-/// Hive вже шифрує базу, але MitsuriCipher шифрує файли експорту.
 class MitsuriCipher {
-  // ----------------------------------------------------------
-  // PBKDF2 → AES ключ
-  // ----------------------------------------------------------
-
-  static _DerivedKey deriveKey(String password, {int length = 32}) {
+  static Future<_DerivedKey> deriveKey(
+      String password, {
+        int length = 32,
+      }) async {
     final salt = List<int>.generate(16, (_) => Random.secure().nextInt(256));
 
-    final pbkdf2 = crypto.Pbkdf2(
+    final algorithm = crypto.Pbkdf2(
       macAlgorithm: crypto.Hmac.sha256(),
       iterations: 15000,
       bits: length * 8,
     );
 
-    final keyBytes = pbkdf2.deriveKey(
-      secretKey: crypto.SecretKey(utf8.encode(password)),
+    final secret = crypto.SecretKey(utf8.encode(password));
+    final newKey = await algorithm.deriveKey(
+      secretKey: secret,
       nonce: salt,
     );
 
-    return _DerivedKey(
-      key: keyBytes,
-      salt: salt,
-    );
+    final keyBytes = await newKey.extractBytes();
+
+    return _DerivedKey(key: keyBytes, salt: salt);
   }
 
-  /// Відновлення ключа зі збереженої солі
-  static List<int> restoreKey(String password, List<int> salt,
-      {int length = 32}) {
-    final pbkdf2 = crypto.Pbkdf2(
+  static Future<List<int>> restoreKey(
+      String password,
+      List<int> salt, {
+        int length = 32,
+      }) async {
+    final algorithm = crypto.Pbkdf2(
       macAlgorithm: crypto.Hmac.sha256(),
       iterations: 15000,
       bits: length * 8,
     );
 
-    return pbkdf2.deriveKey(
-      secretKey: crypto.SecretKey(utf8.encode(password)),
+    final secret = crypto.SecretKey(utf8.encode(password));
+    final newKey = await algorithm.deriveKey(
+      secretKey: secret,
       nonce: salt,
     );
+
+    return await newKey.extractBytes();
   }
 
-  // ----------------------------------------------------------
-  // AES-256 CBC шифрування
-  // ----------------------------------------------------------
-
-  static Map<String, dynamic> encryptJson(
-      Map<String, dynamic> data, String password) {
-    final derived = deriveKey(password);
+  static Future<Map<String, dynamic>> encryptJson(
+      Map<String, dynamic> data,
+      String password,
+      ) async {
+    final derived = await deriveKey(password);
 
     final key = Key(Uint8List.fromList(derived.key));
     final iv = IV.fromSecureRandom(16);
 
-    final encrypter = Encrypter(
-      AES(key, mode: AESMode.cbc),
-    );
-
-    final encrypted = encrypter.encrypt(
-      jsonEncode(data),
-      iv: iv,
-    );
+    final encrypter = Encrypter(AES(key, mode: AESMode.cbc));
+    final encrypted = encrypter.encrypt(jsonEncode(data), iv: iv);
 
     return {
       'cipher': encrypted.base64,
@@ -80,36 +70,28 @@ class MitsuriCipher {
     };
   }
 
-  static Map<String, dynamic> decryptJson(
-      Map<String, dynamic> packet, String password) {
-    final cipherText = packet['cipher'];
+  static Future<Map<String, dynamic>> decryptJson(
+      Map<String, dynamic> packet,
+      String password,
+      ) async {
+    final cipherText = packet['cipher'] as String;
     final salt = base64Decode(packet['salt']);
     final ivBytes = base64Decode(packet['iv']);
 
-    final keyBytes = restoreKey(password, salt);
+    final keyBytes = await restoreKey(password, salt);
+
     final key = Key(Uint8List.fromList(keyBytes));
     final iv = IV(ivBytes);
 
-    final encrypter = Encrypter(
-      AES(key, mode: AESMode.cbc),
-    );
-
-    final decrypted = encrypter.decrypt64(
-      cipherText,
-      iv: iv,
-    );
+    final encrypter = Encrypter(AES(key, mode: AESMode.cbc));
+    final decrypted = encrypter.decrypt64(cipherText, iv: iv);
 
     return jsonDecode(decrypted);
   }
 }
 
-/// Допоміжна структура
 class _DerivedKey {
   final List<int> key;
   final List<int> salt;
-
-  _DerivedKey({
-    required this.key,
-    required this.salt,
-  });
+  _DerivedKey({required this.key, required this.salt});
 }

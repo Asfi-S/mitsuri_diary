@@ -1,8 +1,7 @@
-// lib/screens/entry_lumin.dart
-
 import 'package:flutter/material.dart';
 import '../models/diary_entry.dart';
 import '../data/asfin_memory.dart';
+import '../utils/date_format.dart';
 
 class EntryLumin extends StatefulWidget {
   final DiaryEntry? existing;
@@ -24,8 +23,14 @@ class _EntryLuminState extends State<EntryLumin> {
     super.initState();
 
     if (widget.existing != null) {
-      _titleCtrl.text = widget.existing!.chronicleText.split('\n').first;
-      _textCtrl.text = widget.existing!.chronicleText;
+      final raw = widget.existing!.chronicleText;
+
+      final parts = raw.split('\n');
+
+      _titleCtrl.text = parts.isNotEmpty ? parts.first.trim() : "";
+      _textCtrl.text = parts.length > 1
+          ? parts.sublist(1).join("\n").trim()
+          : "";
     }
   }
 
@@ -43,23 +48,24 @@ class _EntryLuminState extends State<EntryLumin> {
 
     try {
       final now = DateTime.now();
+      final title = _titleCtrl.text.trim();
+      final body = _textCtrl.text.trim();
 
-      final text = _textCtrl.text.trim();
+      // Єдина правильна структура збереження
+      final combined = "$title\n$body";
 
       DiaryEntry entry;
 
       if (widget.existing == null) {
-        /// Створення нового запису
         entry = DiaryEntry(
           luminId: now.millisecondsSinceEpoch.toString(),
-          chronicleText: text,
+          chronicleText: combined,
           bornAt: now,
           tunedAt: now,
         );
       } else {
-        /// Оновлення існуючого
         entry = widget.existing!.copyWith(
-          chronicleText: text,
+          chronicleText: combined,
           tunedAt: now,
         );
       }
@@ -83,44 +89,72 @@ class _EntryLuminState extends State<EntryLumin> {
 
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _form,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _titleCtrl,
-                decoration: const InputDecoration(labelText: 'Заголовок'),
-                validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'Вкажи заголовок' : null,
+        child: Column(
+          children: [
+            if (isEditing) ...[
+              // 🕒 Дата створення
+              Text(
+                "Створено: ${AsfinDate.format(widget.existing!.bornAt)}",
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
 
-              const SizedBox(height: 12),
-
-              Expanded(
-                child: TextFormField(
-                  controller: _textCtrl,
-                  decoration: const InputDecoration(labelText: 'Текст'),
-                  maxLines: null,
-                  expands: true,
-                  validator: (v) =>
-                  (v == null || v.trim().isEmpty)
-                      ? 'Напиши щось у записі'
-                      : null,
+              if (widget.existing!.tunedAt != widget.existing!.bornAt)
+                Text(
+                  "Оновлено: ${AsfinDate.format(widget.existing!.tunedAt)}",
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
-              ),
 
-              const SizedBox(height: 12),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: _saving ? null : _save,
-                  icon: const Icon(Icons.save_rounded),
-                  label: Text(_saving ? 'Збереження…' : 'Зберегти'),
-                ),
-              ),
+              const SizedBox(height: 10),
             ],
-          ),
+
+            Expanded(
+              child: Form(
+                key: _form,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _titleCtrl,
+                      decoration:
+                      const InputDecoration(labelText: 'Заголовок'),
+                      validator: (v) =>
+                      (v == null || v.trim().isEmpty)
+                          ? 'Вкажи заголовок'
+                          : null,
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    Expanded(
+                      child: TextFormField(
+                        controller: _textCtrl,
+                        decoration:
+                        const InputDecoration(labelText: 'Текст'),
+                        maxLines: null,
+                        expands: true,
+                        validator: (v) =>
+                        (v == null || v.trim().isEmpty)
+                            ? 'Напиши щось у записі'
+                            : null,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _saving ? null : _save,
+                        icon: const Icon(Icons.save_rounded),
+                        label: Text(_saving
+                            ? 'Збереження…'
+                            : 'Зберегти'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

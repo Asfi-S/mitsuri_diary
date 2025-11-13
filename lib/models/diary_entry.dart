@@ -1,9 +1,10 @@
 import 'package:hive/hive.dart';
+import 'package:intl/intl.dart';
 
 part 'diary_entry.g.dart';
 
 @HiveType(typeId: 1)
-class DiaryEntry {
+class DiaryEntry extends HiveObject {
   @HiveField(0)
   final String luminId;
 
@@ -23,6 +24,28 @@ class DiaryEntry {
     required this.tunedAt,
   });
 
+  /// 🔮 Розділяємо текст на заголовок + тіло
+  String get title {
+    final parts = chronicleText.split('\n');
+    return parts.isNotEmpty && parts.first.trim().isNotEmpty
+        ? parts.first.trim()
+        : "Без назви";
+  }
+
+  String get body {
+    final parts = chronicleText.split('\n');
+    if (parts.length <= 1) return "";
+    return parts.sublist(1).join("\n").trim();
+  }
+
+  /// 🕒 Формат дат
+  String get bornAtFormatted =>
+      DateFormat('dd.MM.yyyy · HH:mm').format(bornAt);
+
+  String get tunedAtFormatted =>
+      DateFormat('dd.MM.yyyy · HH:mm').format(tunedAt);
+
+  /// 📝 Оновлення
   DiaryEntry copyWith({
     String? chronicleText,
     DateTime? tunedAt,
@@ -31,10 +54,11 @@ class DiaryEntry {
       luminId: luminId,
       chronicleText: chronicleText ?? this.chronicleText,
       bornAt: bornAt,
-      tunedAt: tunedAt ?? this.tunedAt,
+      tunedAt: tunedAt ?? DateTime.now(),
     );
   }
 
+  /// 🌐 JSON для бекапів
   Map<String, dynamic> toJson() => {
     'luminId': luminId,
     'chronicleText': chronicleText,

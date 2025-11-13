@@ -15,22 +15,22 @@ import 'theme/mitsuri_dark.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 1. Ініціалізація Hive
+  // 🟣 1. Запуск Hive
   await Hive.initFlutter();
 
-  // 2. Реєстрація адаптера DiaryEntry
+  // 🟡 2. Реєстрація адаптера DiaryEntry
   if (!Hive.isAdapterRegistered(1)) {
     Hive.registerAdapter(DiaryEntryAdapter());
   }
 
-  // 3. Відновлення/створення AES ключа
+  // 🔐 3. Отримуємо AES-ключ для шифрування локальної бази
   final chest = CelestiumChest();
-  final cipherKey = await chest.getOrCreateCipherKey();
+  final aesKey = await chest.getOrCreateCipherKey();
 
-  // 4. Ініціалізація зашифрованої бази
-  await AsfinMemory.initWithKey(cipherKey);
+  // 📦 4. Відкриваємо зашифровану коробку Hive
+  await AsfinMemory.initWithKey(aesKey);
 
-  // 5. Запуск застосунку
+  // 🚀 5. Запуск застосунку
   runApp(const MitsuriDiary());
 }
 
@@ -56,15 +56,19 @@ class _MitsuriDiaryState extends State<MitsuriDiary> {
     return MaterialApp(
       title: "Mitsuri Diary",
       debugShowCheckedModeBanner: false,
+
+      // 🎨 Теми інтерфейсу
       theme: mitsuriLight,
       darkTheme: mitsuriDark,
       themeMode: _crystalTheme,
 
-      // 🔐 Хочеш захист PIN? Вмикай:
-      // home: LockGate(child: HomeAsfin(onToggleTheme: _switchTheme)),
+      // 🔐 Увімкни PIN-захист тут:
+      home: LockGate(
+        child: HomeAsfin(onToggleTheme: _switchTheme),
+      ),
 
-      // 🔓 Поки без блокування:
-      home: HomeAsfin(onToggleTheme: _switchTheme),
+      // ❗ Якщо хочеш без PIN:
+      // home: HomeAsfin(onToggleTheme: _switchTheme),
     );
   }
 }
