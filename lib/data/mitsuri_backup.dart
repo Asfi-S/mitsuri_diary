@@ -1,35 +1,39 @@
 // lib/data/mitsuri_backup.dart
-
 import 'dart:convert';
 import 'dart:io';
-
-import 'package:path_provider/path_provider.dart';
-
-import '../models/diary_entry.dart';
+import 'package:archive/archive.dart';
+import '../services/celestium_chest.dart';
 import '../data/asfin_memory.dart';
-import '../data/mitsuri_cipher.dart';
+import '../models/diary_entry.dart';
 
 class MitsuriBackup {
   static Future<File> createBackup(String password) async {
+    // 1 — експортуємо всі записи
     final entries = AsfinMemory.getAll();
+    final json = jsonEncode(entries.map((e) => e.toJson()).toList());
 
-    final data = {
-      'version': 1,
-      'exportedAt': DateTime.now().toIso8601String(),
-      'entries': entries.map((e) => e.toJson()).toList(),
-    };
+    // 2 — шифруємо
+    final chest = CelestiumChest();
+    final encrypted = await chest.encryptBackup(json, password);
 
-    final encryptedPacket =
-    await MitsuriCipher.encryptJson(data, password);
+    // 3 — упаковуємо ZIP
+    final encoder = ZipEncoder();
+    final archive = Archive()
+      ..addFile(ArchiveFile(
+        "backup.mitsu",
+        encrypted.length,
+        encrypted,
+      ));
 
-    final dir = await getApplicationDocumentsDirectory();
+    final zipped = encoder.encode(archive)!;
 
-    final file = File(
-      "${dir.path}/mitsuri_backup_${DateTime.now().millisecondsSinceEpoch}.mitsu",
-    );
+    // 4 — вибір місця збереження
+    final dir = Directory("/storage/emulated/0/Download");
+    if (!dir.existsSync()) {
+      throw "Не знайдено папку Downloads";
+    }
 
-    await file.writeAsString(jsonEncode(encryptedPacket));
-
-    return file;
+    final file = File("${dir.path}/MitsuriDiary.zip");
+    return file.writeAsBytes(zipped, flush: true);
   }
 }

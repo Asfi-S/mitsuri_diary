@@ -9,9 +9,7 @@ class AsfinMemory {
       Hive.registerAdapter(DiaryEntryAdapter());
     }
 
-    if (notesBox?.isOpen ?? false) return;
-
-    notesBox = await Hive.openBox<DiaryEntry>(
+    notesBox ??= await Hive.openBox<DiaryEntry>(
       'mitsuri_notes',
       encryptionCipher: HiveAesCipher(key),
     );
@@ -31,7 +29,11 @@ class AsfinMemory {
 
   static List<DiaryEntry> getAll() {
     final list = notesBox!.values.toList();
-    list.sort((a, b) => b.tunedAt.compareTo(a.tunedAt)); // ← FIX 🔥
+    list.sort((a, b) => b.tunedAt.compareTo(a.tunedAt));
     return list;
+  }
+
+  static Future<void> clear() async {
+    await notesBox?.clear();
   }
 }

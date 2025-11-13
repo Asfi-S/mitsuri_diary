@@ -8,6 +8,7 @@ import '../data/mitsuri_backup.dart';
 import '../data/mitsuri_restore.dart';
 import '../data/asfin_memory.dart';
 import '../services/celestium_chest.dart';
+import 'about_mitsuri.dart';
 
 class SettingsCyra extends StatefulWidget {
   const SettingsCyra({super.key});
@@ -28,22 +29,21 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
   Future<void> _loadPin() async {
     _currentPin = await CelestiumChest().loadPin();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   // ---------------------------------------------------------------------------
-  // ---------------------------- БЕКАП ----------------------------------------
+  // БЕКАП ZIP (оновлений)
   // ---------------------------------------------------------------------------
 
   Future<void> _createBackup() async {
     if (_processing) return;
 
-    final passCtrl = TextEditingController();
-
+    final ctrl = TextEditingController();
     final password = await _askPassword(
       title: "Пароль для бекапу",
-      hint: "Введи пароль для шифрування",
-      controller: passCtrl,
+      hint: "Введи пароль",
+      controller: ctrl,
     );
 
     if (password == null || password.isEmpty) return;
@@ -54,32 +54,38 @@ class _SettingsCyraState extends State<SettingsCyra> {
       final file = await MitsuriBackup.createBackup(password);
       _toast("Бекап створено!\n${file.path.split('/').last}");
     } catch (e) {
-      _toast("Помилка створення бекапу: $e");
+      _toast("Помилка бекапу: $e");
     } finally {
       setState(() => _processing = false);
     }
   }
 
   // ---------------------------------------------------------------------------
-  // ---------------------------- ІМПОРТ ---------------------------------------
+  // ІМПОРТ ZIP / .mitsu (оновлений)
   // ---------------------------------------------------------------------------
 
   Future<void> _importBackup() async {
     if (_processing) return;
 
     final picked = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['mitsu'],
+      allowMultiple: false,
+      type: FileType.any,
     );
 
     if (picked == null) return;
 
-    final passCtrl = TextEditingController();
+    final path = picked.files.single.path!;
+    if (!path.toLowerCase().endsWith(".mitsu") &&
+        !path.toLowerCase().endsWith(".zip")) {
+      _toast("Файл має бути .mitsu або .zip");
+      return;
+    }
 
+    final ctrl = TextEditingController();
     final password = await _askPassword(
       title: "Пароль бекапу",
-      hint: "Введи пароль від бекапу",
-      controller: passCtrl,
+      hint: "Введи пароль",
+      controller: ctrl,
     );
 
     if (password == null || password.isEmpty) return;
@@ -87,9 +93,8 @@ class _SettingsCyraState extends State<SettingsCyra> {
     setState(() => _processing = true);
 
     try {
-      final file = File(picked.files.single.path!);
-      await MitsuriRestore.importBackup(file, password);
-      _toast("Бекап успішно імпортовано!");
+      await MitsuriRestore.importBackup(File(path), password);
+      _toast("Бекап імпортовано!");
     } catch (e) {
       _toast("Помилка імпорту: $e");
     } finally {
@@ -98,15 +103,14 @@ class _SettingsCyraState extends State<SettingsCyra> {
   }
 
   // ---------------------------------------------------------------------------
-  // ---------------------------- PIN-код --------------------------------------
+  // PIN
   // ---------------------------------------------------------------------------
 
   Future<void> _setPin() async {
     final ctrl = TextEditingController();
-
     final pin = await _askPassword(
       title: "Встановити PIN",
-      hint: "Введи новий PIN",
+      hint: "Введи PIN",
       controller: ctrl,
     );
 
@@ -114,7 +118,6 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
     await CelestiumChest().savePin(pin);
     _toast("PIN збережено!");
-
     _loadPin();
   }
 
@@ -123,60 +126,57 @@ class _SettingsCyraState extends State<SettingsCyra> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text("Видалити PIN?"),
-        content: const Text("Доступ до щоденника буде без захисту."),
+        content: const Text("Захист застосунку буде вимкнено."),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text("Скасувати"),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text("Видалити"),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Скасувати")),
+          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text("Видалити")),
         ],
       ),
     );
 
     if (ok == true) {
       await CelestiumChest().clearPin();
-      _toast("PIN видалено!");
+      _toast("PIN видалено.");
       _loadPin();
     }
   }
 
   // ---------------------------------------------------------------------------
-  // ---------------------------- ВИДАЛЕННЯ ВСІХ -------------------------------
+  // ПРО ЗАСТОСУНОК
+  // ---------------------------------------------------------------------------
+
+  Future<void> _openAbout() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AboutMitsuri()),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // ВИДАЛИТИ ВСЕ
   // ---------------------------------------------------------------------------
 
   Future<void> _clearAll() async {
-    if (_processing) return;
-
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text("Очистити всі записи?"),
-        content:
-        const Text("Це незворотна дія. Усі нотатки буде знищено."),
+        content: const Text("Це незворотна дія."),
         actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text("Скасувати")),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text("Видалити"),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Скасувати")),
+          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text("Видалити")),
         ],
       ),
     );
 
-    if (ok != true) return;
-
-    await AsfinMemory.notesBox?.clear();
-    _toast("Усі записи видалено.");
+    if (ok == true) {
+      await AsfinMemory.notesBox?.clear();
+      _toast("Усі записи видалено.");
+    }
   }
 
   // ---------------------------------------------------------------------------
-  // ---------------------------- ДІАЛОГ ВВЕДЕННЯ ПАРОЛЯ -----------------------
+  // Діалог пароля
   // ---------------------------------------------------------------------------
 
   Future<String?> _askPassword({
@@ -194,30 +194,24 @@ class _SettingsCyraState extends State<SettingsCyra> {
           decoration: InputDecoration(hintText: hint),
         ),
         actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Скасувати")),
-          ElevatedButton(
-              onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: const Text("ОК")),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Скасувати")),
+          ElevatedButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text("ОК")),
         ],
       ),
     );
   }
 
   // ---------------------------------------------------------------------------
-  // ---------------------------- ТОСТИ ----------------------------------------
+  // TOAST
   // ---------------------------------------------------------------------------
 
   void _toast(String msg) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   // ---------------------------------------------------------------------------
-  // ---------------------------- UI -------------------------------------------
+  // UI
   // ---------------------------------------------------------------------------
 
   @override
@@ -229,7 +223,6 @@ class _SettingsCyraState extends State<SettingsCyra> {
         title: const Text("Налаштування"),
         centerTitle: true,
       ),
-
       body: AbsorbPointer(
         absorbing: _processing,
         child: Stack(
@@ -237,14 +230,11 @@ class _SettingsCyraState extends State<SettingsCyra> {
             ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                const SizedBox(height: 10),
-
-                // --------------------- Бекап ---------------------
                 _buildItem(
                   icon: Icons.backup_rounded,
                   color: Colors.pinkAccent,
                   title: "Створити резервну копію",
-                  subtitle: "Зашифрований файл .mitsu",
+                  subtitle: "ZIP або .mitsu",
                   onTap: _createBackup,
                 ),
 
@@ -252,18 +242,17 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   icon: Icons.restore_rounded,
                   color: Colors.purple,
                   title: "Відновити з бекапу",
-                  subtitle: "Імпорт файлу .mitsu",
+                  subtitle: "Обрати файл .zip або .mitsu",
                   onTap: _importBackup,
                 ),
 
-                const Divider(height: 32),
+                const Divider(height: 30),
 
-                // --------------------- PIN -----------------------
                 _buildItem(
                   icon: Icons.lock_rounded,
                   color: Colors.blueAccent,
                   title: "Встановити / змінити PIN",
-                  subtitle: "Поточний PIN: ${_currentPin == null ? "немає" : "встановлений"}",
+                  subtitle: "Поточний: ${_currentPin == null ? "немає" : "встановлено"}",
                   onTap: _setPin,
                 ),
 
@@ -272,13 +261,22 @@ class _SettingsCyraState extends State<SettingsCyra> {
                     icon: Icons.lock_open_rounded,
                     color: Colors.orange,
                     title: "Видалити PIN",
-                    subtitle: "Повернути відкритий доступ",
+                    subtitle: "Зняти захист",
                     onTap: _removePin,
                   ),
 
-                const Divider(height: 32),
+                const Divider(height: 30),
 
-                // --------------------- Очистка -------------------
+                _buildItem(
+                  icon: Icons.info_rounded,
+                  color: Colors.blueGrey,
+                  title: "Про застосунок",
+                  subtitle: "Інформація про Mitsuri Diary",
+                  onTap: _openAbout,
+                ),
+
+                const Divider(height: 30),
+
                 _buildItem(
                   icon: Icons.delete_forever,
                   color: Colors.redAccent,
@@ -303,8 +301,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
               ],
             ),
 
-            if (_processing)
-              const Center(child: CircularProgressIndicator()),
+            if (_processing) const Center(child: CircularProgressIndicator()),
           ],
         ),
       ),
