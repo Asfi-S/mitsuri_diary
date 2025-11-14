@@ -63,6 +63,12 @@ flutter:
     - assets/animations/
     - assets/icon/
 
+  # 🔤 Кастомний шрифт MitsuriFont
+  fonts:
+    - family: MitsuriFont
+      fonts:
+        - asset: assets/fonts/mitsuri_font.ttf
+
 # 🎨 Іконки
 flutter_launcher_icons:
   android: true
@@ -80,7 +86,7 @@ flutter_native_splash:
   android_gravity: center
   ios_content_mode: center
 
-# 🪟 Windows MSIX Installer (додано)
+# 🪟 Windows MSIX Installer
 msix_config:
   display_name: Mitsuri Diary
   publisher_display_name: Asfinian Studio
@@ -88,4 +94,3 @@ msix_config:
   msix_version: 1.0.0.0
   logo_path: assets/icon/mitsuri_icon.png
   capabilities: internetClient
-

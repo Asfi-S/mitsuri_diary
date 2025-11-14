@@ -123,11 +123,12 @@ class _HomeAsfinState extends State<HomeAsfin> {
           const SizedBox(width: 12),
           Text(
             _entries.isEmpty
-                ? "Ласкаво просимо 💖"
+                ? "Упс! Тут самотньо 😭"
                 : "Ваші Люмінарні Записи",
             style: theme.textTheme.titleMedium?.copyWith(
-              fontSize: 20,
+              fontSize: 23,
               fontWeight: FontWeight.w600,
+              fontFamily: "MitsuriFont",
               color: isDark ? Colors.pink[100] : const Color(0xFF7B1FA2),
             ),
           ),
