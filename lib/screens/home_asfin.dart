@@ -72,18 +72,34 @@ class _HomeAsfinState extends State<HomeAsfin> {
         ],
       ),
 
+      floatingActionButton: SizedBox(
+        width: 72,
+        height: 72,
+        child: FloatingActionButton(
+          onPressed: _openNewEntry,
+          backgroundColor: const Color(0xFFE91E63),
+          foregroundColor: Colors.white,
+          child: const Icon(
+            Icons.add_rounded,
+            size: 38,
+          ),
+          shape: const CircleBorder(),
+        ),
+      ),
+
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
         onRefresh: _loadChronicles,
         color: theme.colorScheme.primary,
         child: ListView(
-          padding: const EdgeInsets.symmetric(
-              horizontal: 24, vertical: 32),
+          padding:
+          const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           children: [
             _buildHeader(theme, isDark),
             const SizedBox(height: 16),
             ..._entries.map((e) => _buildEntryCard(e, theme)),
+            const SizedBox(height: 80), // місце під FAB
           ],
         ),
       ),
@@ -91,55 +107,32 @@ class _HomeAsfinState extends State<HomeAsfin> {
   }
 
   // ---------------------------------------------------------------------------
-  // HEADER
+  // НОВИЙ HEADER — рядок ❤️ + текст
   // ---------------------------------------------------------------------------
 
   Widget _buildHeader(ThemeData theme, bool isDark) {
-    return Column(
-      children: [
-        Icon(Icons.favorite_rounded,
-            size: 70, color: theme.colorScheme.primary),
-
-        const SizedBox(height: 16),
-
-        Text(
-          _entries.isEmpty
-              ? "Ласкаво просимо до Mitsuri Diary 💖"
-              : "Ваші Люмінарні Записи",
-          style: theme.textTheme.titleMedium?.copyWith(
-            color:
-            isDark ? Colors.pink[100] : const Color(0xFF7B1FA2),
+    return Center(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.favorite_rounded,
+            size: 42,
+            color: theme.colorScheme.primary,
           ),
-          textAlign: TextAlign.center,
-        ),
-
-        const SizedBox(height: 22),
-
-        ElevatedButton.icon(
-          onPressed: _openNewEntry,
-          icon: const Icon(Icons.add_rounded),
-          label: const Text("Створити запис"),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFE91E63),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(
-                horizontal: 22, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+          const SizedBox(width: 12),
+          Text(
+            _entries.isEmpty
+                ? "Ласкаво просимо 💖"
+                : "Ваші Люмінарні Записи",
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.pink[100] : const Color(0xFF7B1FA2),
             ),
           ),
-        ),
-
-        const SizedBox(height: 36),
-
-        Text(
-          "© 2025 Asfinian Studio™",
-          style: TextStyle(
-            color: isDark ? Colors.white70 : Colors.black54,
-            fontSize: 12,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -205,9 +198,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 14,
-                        color: isDark
-                            ? Colors.pink[50]
-                            : Colors.black87,
+                        color: isDark ? Colors.pink[50] : Colors.black87,
                       ),
                     ),
 
@@ -217,16 +208,14 @@ class _HomeAsfinState extends State<HomeAsfin> {
                       "Створено: ${entry.bornAtFormatted}",
                       style: TextStyle(
                         fontSize: 11,
-                        color:
-                        isDark ? Colors.white54 : Colors.black54,
+                        color: isDark ? Colors.white54 : Colors.black54,
                       ),
                     ),
                     Text(
                       "Оновлено: ${entry.tunedAtFormatted}",
                       style: TextStyle(
                         fontSize: 11,
-                        color:
-                        isDark ? Colors.white54 : Colors.black54,
+                        color: isDark ? Colors.white54 : Colors.black54,
                       ),
                     ),
                   ],
