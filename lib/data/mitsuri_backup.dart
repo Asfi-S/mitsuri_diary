@@ -1,30 +1,27 @@
 // lib/data/mitsuri_backup.dart
+
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
+
 
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
-
-import '../data/asfin_memory.dart';
-import '../models/diary_entry.dart';
 import '../services/celestium_chest.dart';
+import '../data/asfin_memory.dart';
 
 class MitsuriBackup {
-  /// Створює зашифрований ZIP-бекап і дає користувачу обрати місце збереження.
-  ///
-  /// Повертає шлях до файлу (або null, якщо користувач натиснув Cancel).
+  /// Створює ZIP-бекуп (зашифрований).
   static Future<String?> createBackup(String password) async {
-    // 1 — витягуємо всі записи
+    // 1 — беремо записи
     final entries = AsfinMemory.getAll();
-    final jsonStr = jsonEncode(
-      entries.map((e) => e.toJson()).toList(),
-    );
+    final jsonStr = jsonEncode(entries.map((e) => e.toJson()).toList());
 
-    // 2 — шифруємо JSON
+    // 2 — шифруємо
     final chest = CelestiumChest();
     final encryptedBytes = await chest.encryptBackup(jsonStr, password);
 
-    // 3 — пакуємо в ZIP як backup.mitsu
+    // 3 — ZIP
     final archive = Archive()
       ..addFile(
         ArchiveFile(
@@ -35,20 +32,37 @@ class MitsuriBackup {
       );
 
     final zipped = ZipEncoder().encode(archive);
-    if (zipped == null) {
-      throw Exception('Не вдалося створити ZIP-архів');
-    }
+    if (zipped == null) throw Exception("Failed to zip backup");
 
-    // 4 — FilePicker сам запише файл (і на Android/iOS, і на Windows)
-    final path = await FilePicker.platform.saveFile(
-      dialogTitle: 'Save Mitsuri backup',
-      fileName: 'MitsuriDiaryBackup.zip',
-      bytes: Uint8List.fromList(zipped),
+    // 4 — вибір місця збереження
+    final savePath = await FilePicker.platform.saveFile(
+      dialogTitle: "Save Mitsuri Backup",
+      fileName: "MitsuriDiaryBackup.zip",
       type: FileType.custom,
-      allowedExtensions: const ['zip'],
+      allowedExtensions: const ['zip', 'mitsu'],
     );
 
-    // На мобільних path може бути null, якщо користувач скасував
+    if (savePath == null) return null;
+
+    // 5 — Windows/macOS/Linux + Android/iOS
+    final file = File(savePath);
+    await file.writeAsBytes(zipped, flush: true);
+
+    return savePath;
+  }
+
+  /// (Не використовується, але лишив, якщо знадобиться)
+  static Future<String?> saveBackupWithPicker(Uint8List bytes) async {
+    final path = await FilePicker.platform.saveFile(
+      dialogTitle: "Save Mitsuri Backup",
+      fileName: "MitsuriDiaryBackup.zip",
+    );
+
+    if (path == null) return null;
+
+    final file = File(path);
+    await file.writeAsBytes(bytes, flush: true);
+
     return path;
   }
 }
