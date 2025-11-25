@@ -69,6 +69,10 @@
   "appVersion": "Версія застосунку",
 
   "luminRecords": "Ваші Люмінарні Записи",
+  "pinTitle": "Введи PIN",
+  "pinLabel": "PIN-код",
+  "pinButton": "Увійти",
+  "wrongPin": "Невірний PIN",
 
   "@appName": {
     "description": "Назва застосунку, відображається вгорі"

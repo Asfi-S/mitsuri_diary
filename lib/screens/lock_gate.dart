@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/celestium_chest.dart';
+import '../l10n/app_localizations.dart';
 
 class LockGate extends StatefulWidget {
   final Widget child;
@@ -41,20 +42,22 @@ class _LockGateState extends State<LockGate> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     if (_loading) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
-    // Якщо PIN ще не створено → просто запускаємо додаток
+    // Якщо PIN ще не встановлений → пропускаємо екран
     if (_savedPin == null) {
       return widget.child;
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Введи PIN"),
+        title: Text(t.pinTitle),
         centerTitle: true,
       ),
       body: Padding(
@@ -67,14 +70,14 @@ class _LockGateState extends State<LockGate> {
               obscureText: true,
               maxLength: 6,
               decoration: InputDecoration(
-                labelText: "PIN-код",
-                errorText: _wrongPin ? "Невірний PIN" : null,
+                labelText: t.pinLabel,
+                errorText: _wrongPin ? t.wrongPin : null,
               ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: _checkPin,
-              child: const Text("Увійти"),
+              child: Text(t.pinButton),
             )
           ],
         ),

@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-// ✅ ПРАВИЛЬНИЙ ІМПОРТ ЛОКАЛІЗАЦІЙ (flutter_intl)
 import 'l10n/app_localizations.dart';
 
 import 'package:hive_flutter/hive_flutter.dart';
@@ -10,6 +9,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'models/diary_entry.dart';
 import 'data/asfin_memory.dart';
 import 'services/celestium_chest.dart';
+import 'services/settings_memory.dart';   // ⭐ ДОДАНО
 
 import 'screens/home_asfin.dart';
 import 'screens/lock_gate.dart';
@@ -20,21 +20,24 @@ import 'theme/mitsuri_dark.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 🟣 1. Hive
+  // ⭐ 1. INIT SharedPreferences
+  await SettingsMemory.init();
+
+  // 🟣 2. Hive
   await Hive.initFlutter();
 
   if (!Hive.isAdapterRegistered(1)) {
     Hive.registerAdapter(DiaryEntryAdapter());
   }
 
-  // 🔐 2. AES-ключ
+  // 🔐 3. AES KEY
   final chest = CelestiumChest();
   final aesKey = await chest.getOrCreateCipherKey();
 
-  // 📦 3. Шифрована локальна база
+  // 📦 4. LOCAL DB
   await AsfinMemory.initWithKey(aesKey);
 
-  // 🚀 4. Запуск застосунку
+  // 🚀 5. RUN APP
   runApp(const MitsuriDiary());
 }
 
@@ -49,17 +52,34 @@ class _MitsuriDiaryState extends State<MitsuriDiary> {
   ThemeMode _crystalTheme = ThemeMode.light;
   Locale? _currentLocale;
 
+  @override
+  void initState() {
+    super.initState();
+
+    // ⭐ Завантажуємо збережену тему
+    _crystalTheme = SettingsMemory.loadTheme();
+
+    // ⭐ Завантажуємо збережену мову
+    _currentLocale = SettingsMemory.loadLocale();
+  }
+
+  // ⭐ Перемикач теми з автозбереженням
   void _switchTheme() {
     setState(() {
       _crystalTheme =
       _crystalTheme == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     });
+
+    SettingsMemory.saveTheme(_crystalTheme);
   }
 
+  // ⭐ Перемикач мови з автозбереженням
   void _changeLanguage(Locale locale) {
     setState(() {
       _currentLocale = locale;
     });
+
+    SettingsMemory.saveLocale(locale);
   }
 
   @override
@@ -68,10 +88,10 @@ class _MitsuriDiaryState extends State<MitsuriDiary> {
       title: "Mitsuri Diary",
       debugShowCheckedModeBanner: false,
 
-      // 🌍 Локалізація
+      // 🌍 LOCALIZATION
       localizationsDelegates: const [
-        AppLocalizations.delegate,                      // ✔ твоя локалізація
-        GlobalMaterialLocalizations.delegate,           // ✔ від Flutter
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
@@ -81,14 +101,14 @@ class _MitsuriDiaryState extends State<MitsuriDiary> {
         Locale('uk'),
       ],
 
-      locale: _currentLocale,   // ✔ активна мова
+      locale: _currentLocale,
 
-      // 🎨 Теми
+      // 🎨 THEMES
       theme: mitsuriLight,
       darkTheme: mitsuriDark,
       themeMode: _crystalTheme,
 
-      // 🔐 PIN → Home
+      // 🔐 PIN → HOME
       home: LockGate(
         child: HomeAsfin(
           onToggleTheme: _switchTheme,

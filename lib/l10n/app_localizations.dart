@@ -440,8 +440,32 @@ abstract class AppLocalizations {
   /// No description provided for @luminRecords.
   ///
   /// In en, this message translates to:
-  /// **'Your Luminary Records'**
+  /// **'Your Luminary Entries'**
   String get luminRecords;
+
+  /// No description provided for @pinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get pinTitle;
+
+  /// No description provided for @pinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code'**
+  String get pinLabel;
+
+  /// No description provided for @pinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get pinButton;
+
+  /// No description provided for @wrongPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN'**
+  String get wrongPin;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -180,5 +180,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appVersion => 'App version';
 
   @override
-  String get luminRecords => 'Your Luminary Records';
+  String get luminRecords => 'Your Luminary Entries';
+
+  @override
+  String get pinTitle => 'Enter PIN';
+
+  @override
+  String get pinLabel => 'PIN code';
+
+  @override
+  String get pinButton => 'Unlock';
+
+  @override
+  String get wrongPin => 'Incorrect PIN';
 }

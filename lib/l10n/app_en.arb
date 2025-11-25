@@ -68,7 +68,11 @@
   "developer": "Developer",
   "appVersion": "App version",
 
-  "luminRecords": "Your Luminary Records",
+  "luminRecords": "Your Luminary Entries",
+  "pinTitle": "Enter PIN",
+  "pinLabel": "PIN code",
+  "pinButton": "Unlock",
+  "wrongPin": "Incorrect PIN",
 
   "@appName": {
     "description": "Application name displayed on the top bar"

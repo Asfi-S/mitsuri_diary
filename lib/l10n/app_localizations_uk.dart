@@ -181,4 +181,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get luminRecords => 'Ваші Люмінарні Записи';
+
+  @override
+  String get pinTitle => 'Введи PIN';
+
+  @override
+  String get pinLabel => 'PIN-код';
+
+  @override
+  String get pinButton => 'Увійти';
+
+  @override
+  String get wrongPin => 'Невірний PIN';
 }
