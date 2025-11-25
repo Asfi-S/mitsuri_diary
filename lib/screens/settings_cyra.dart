@@ -1,9 +1,6 @@
 // lib/screens/settings_cyra.dart
 
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:file_picker/file_picker.dart';
 import '../l10n/app_localizations.dart';
 
 import '../data/mitsuri_backup.dart';
@@ -12,7 +9,6 @@ import '../data/asfin_memory.dart';
 import '../services/celestium_chest.dart';
 
 import 'about_mitsuri.dart';
-
 
 class SettingsCyra extends StatefulWidget {
   final Function(Locale) onChangeLanguage;
@@ -60,8 +56,15 @@ class _SettingsCyraState extends State<SettingsCyra> {
     setState(() => _processing = true);
 
     try {
-      final file = await MitsuriBackup.createBackup(password);
-      _toast("${t.backupCreated}\n${file.path.split('/').last}");
+      final savedPath = await MitsuriBackup.createBackup(password);
+
+      if (savedPath != null && savedPath.isNotEmpty) {
+        // універсальний спосіб дістати імʼя файлу (і для Windows, і для Android)
+        final fileName = savedPath.split(RegExp(r'[\\/]+')).last;
+        _toast("${t.backupCreated}\n$fileName");
+      } else {
+        _toast(t.cancel);
+      }
     } catch (e) {
       _toast("${t.backupError}: $e");
     } finally {
@@ -76,14 +79,8 @@ class _SettingsCyraState extends State<SettingsCyra> {
   Future<void> _importBackup() async {
     final t = AppLocalizations.of(context)!;
 
-    final picked = await FilePicker.platform.pickFiles();
-    if (picked == null) return;
-
-    final path = picked.files.single.path!;
-    if (!path.endsWith(".mitsu") && !path.endsWith(".zip")) {
-      _toast(t.invalidBackupFile);
-      return;
-    }
+    final rawBytes = await MitsuriRestore.pickBackupFile();
+    if (rawBytes == null) return;
 
     final ctrl = TextEditingController();
     final password = await _askPassword(
@@ -97,7 +94,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
     setState(() => _processing = true);
 
     try {
-      await MitsuriRestore.importBackup(File(path), password);
+      await MitsuriRestore.importBackupBytes(rawBytes, password);
       _toast(t.backupRestored);
     } catch (e) {
       _toast("${t.importError}: $e");
@@ -162,7 +159,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
   Future<void> _openAbout() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const AboutMitsuri()),
+      MaterialPageRoute(builder: (_) => const AboutMitsuri() ),
     );
   }
 
@@ -200,6 +197,8 @@ class _SettingsCyraState extends State<SettingsCyra> {
     required String hint,
     required TextEditingController controller,
   }) {
+    final t = AppLocalizations.of(context)!;
+
     return showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
@@ -210,8 +209,14 @@ class _SettingsCyraState extends State<SettingsCyra> {
           decoration: InputDecoration(hintText: hint),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context)!.cancel)),
-          ElevatedButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: Text("OK")),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(t.ok),
+          ),
         ],
       ),
     );
@@ -240,7 +245,6 @@ class _SettingsCyraState extends State<SettingsCyra> {
         title: Text(t.settings),
         centerTitle: true,
       ),
-
       body: AbsorbPointer(
         absorbing: _processing,
         child: Stack(
@@ -248,9 +252,6 @@ class _SettingsCyraState extends State<SettingsCyra> {
             ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                // -------------------------------------------------------------------
-                // BACKUP
-                // -------------------------------------------------------------------
                 _buildItem(
                   icon: Icons.backup_rounded,
                   color: Colors.pinkAccent,
@@ -258,7 +259,6 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   subtitle: t.zipOrMitsu,
                   onTap: _createBackup,
                 ),
-
                 _buildItem(
                   icon: Icons.restore_rounded,
                   color: Colors.purple,
@@ -266,27 +266,15 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   subtitle: t.selectBackupFile,
                   onTap: _importBackup,
                 ),
-
                 const Divider(),
-
-                // -------------------------------------------------------------------
-                // LANGUAGE
-                // -------------------------------------------------------------------
                 _buildItem(
                   icon: Icons.language_rounded,
                   color: Colors.teal,
                   title: t.language,
                   subtitle: t.changeLanguage,
-                  onTap: () {
-                    _showLanguageDialog();
-                  },
+                  onTap: _showLanguageDialog,
                 ),
-
                 const Divider(),
-
-                // -------------------------------------------------------------------
-                // PIN
-                // -------------------------------------------------------------------
                 _buildItem(
                   icon: Icons.lock_rounded,
                   color: Colors.blueAccent,
@@ -294,7 +282,6 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   subtitle: "${t.current}: ${_currentPin == null ? t.none : t.enabled}",
                   onTap: _setPin,
                 ),
-
                 if (_currentPin != null)
                   _buildItem(
                     icon: Icons.lock_open_rounded,
@@ -303,9 +290,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
                     subtitle: t.removeProtection,
                     onTap: _removePin,
                   ),
-
                 const Divider(),
-
                 _buildItem(
                   icon: Icons.info_rounded,
                   color: Colors.blueGrey,
@@ -313,9 +298,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   subtitle: t.aboutApp,
                   onTap: _openAbout,
                 ),
-
                 const Divider(),
-
                 _buildItem(
                   icon: Icons.delete_forever,
                   color: Colors.redAccent,
@@ -323,9 +306,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   subtitle: t.irreversibleAction,
                   onTap: _clearAll,
                 ),
-
                 const SizedBox(height: 20),
-
                 Center(
                   child: Text(
                     "© 2025 Asfinian Studio",
@@ -339,7 +320,6 @@ class _SettingsCyraState extends State<SettingsCyra> {
                 ),
               ],
             ),
-
             if (_processing) const Center(child: CircularProgressIndicator()),
           ],
         ),
@@ -347,16 +327,16 @@ class _SettingsCyraState extends State<SettingsCyra> {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // LANGUAGE SELECTOR DIALOG
-  // ---------------------------------------------------------------------------
+  // LANGUAGE SELECTOR
 
   void _showLanguageDialog() {
+    final t = AppLocalizations.of(context)!;
+
     showDialog(
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: Text(AppLocalizations.of(context)!.language),
+          title: Text(t.language),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
