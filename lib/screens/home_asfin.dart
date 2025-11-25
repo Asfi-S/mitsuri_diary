@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 
 import '../data/asfin_memory.dart';
 import '../models/diary_entry.dart';
@@ -7,7 +8,13 @@ import 'settings_cyra.dart';
 
 class HomeAsfin extends StatefulWidget {
   final VoidCallback onToggleTheme;
-  const HomeAsfin({super.key, required this.onToggleTheme});
+  final Function(Locale) onChangeLanguage;
+
+  const HomeAsfin({
+    super.key,
+    required this.onToggleTheme,
+    required this.onChangeLanguage,
+  });
 
   @override
   State<HomeAsfin> createState() => _HomeAsfinState();
@@ -43,7 +50,11 @@ class _HomeAsfinState extends State<HomeAsfin> {
   Future<void> _openSettings() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const SettingsCyra()),
+      MaterialPageRoute(
+        builder: (_) => SettingsCyra(
+          onChangeLanguage: widget.onChangeLanguage,
+        ),
+      ),
     );
     await _loadChronicles();
   }
@@ -51,11 +62,12 @@ class _HomeAsfinState extends State<HomeAsfin> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final t = AppLocalizations.of(context)!;
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mitsuri Diary'),
+        title: Text(t.homeTitle),
         centerTitle: true,
         actions: [
           IconButton(
@@ -79,11 +91,9 @@ class _HomeAsfinState extends State<HomeAsfin> {
           onPressed: _openNewEntry,
           backgroundColor: const Color(0xFFE91E63),
           foregroundColor: Colors.white,
-          child: const Icon(
-            Icons.add_rounded,
-            size: 38,
-          ),
+          child: const Icon(Icons.add_rounded, size: 38),
           shape: const CircleBorder(),
+          tooltip: t.newEntry,
         ),
       ),
 
@@ -93,24 +103,22 @@ class _HomeAsfinState extends State<HomeAsfin> {
         onRefresh: _loadChronicles,
         color: theme.colorScheme.primary,
         child: ListView(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           children: [
-            _buildHeader(theme, isDark),
+            _buildHeader(theme, isDark, t),
             const SizedBox(height: 16),
-            ..._entries.map((e) => _buildEntryCard(e, theme)),
-            const SizedBox(height: 80), // місце під FAB
+            ..._entries.map((e) => _buildEntryCard(e, theme, t)),
+            const SizedBox(height: 80),
           ],
         ),
       ),
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // НОВИЙ HEADER — рядок ❤️ + текст
-  // ---------------------------------------------------------------------------
+  // HEADER
+  Widget _buildHeader(ThemeData theme, bool isDark, AppLocalizations t) {
+    final text = _entries.isEmpty ? t.emptyList : t.luminRecords;
 
-  Widget _buildHeader(ThemeData theme, bool isDark) {
     return Center(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -122,9 +130,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
           ),
           const SizedBox(width: 12),
           Text(
-            _entries.isEmpty
-                ? "Упс! Тут самотньо 😭"
-                : "Ваші Люмінарні Записи",
+            text,
             style: theme.textTheme.titleMedium?.copyWith(
               fontSize: 23,
               fontWeight: FontWeight.w600,
@@ -137,11 +143,9 @@ class _HomeAsfinState extends State<HomeAsfin> {
     );
   }
 
-  // ---------------------------------------------------------------------------
   // ENTRY CARD
-  // ---------------------------------------------------------------------------
-
-  Widget _buildEntryCard(DiaryEntry entry, ThemeData theme) {
+  Widget _buildEntryCard(
+      DiaryEntry entry, ThemeData theme, AppLocalizations t) {
     final isDark = theme.brightness == Brightness.dark;
 
     return Card(
@@ -157,9 +161,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
         onTap: () async {
           final updated = await Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => EntryLumin(existing: entry),
-            ),
+            MaterialPageRoute(builder: (_) => EntryLumin(existing: entry)),
           );
           if (updated == true) await _loadChronicles();
         },
@@ -170,10 +172,8 @@ class _HomeAsfinState extends State<HomeAsfin> {
             children: [
               const Padding(
                 padding: EdgeInsets.only(right: 10),
-                child: Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Colors.pinkAccent,
-                ),
+                child: Icon(Icons.auto_awesome_rounded,
+                    color: Colors.pinkAccent),
               ),
 
               Expanded(
@@ -185,9 +185,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: isDark
-                            ? Colors.pink[100]
-                            : Colors.purple[800],
+                        color: isDark ? Colors.pink[100] : Colors.purple[800],
                       ),
                     ),
 
@@ -206,14 +204,14 @@ class _HomeAsfinState extends State<HomeAsfin> {
                     const SizedBox(height: 8),
 
                     Text(
-                      "Створено: ${entry.bornAtFormatted}",
+                      "${t.createdAt}: ${entry.bornAtFormatted(context)}",
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark ? Colors.white54 : Colors.black54,
                       ),
                     ),
                     Text(
-                      "Оновлено: ${entry.tunedAtFormatted}",
+                      "${t.updatedAt}: ${entry.tunedAtFormatted(context)}",
                       style: TextStyle(
                         fontSize: 11,
                         color: isDark ? Colors.white54 : Colors.black54,
@@ -224,26 +222,22 @@ class _HomeAsfinState extends State<HomeAsfin> {
               ),
 
               IconButton(
-                icon: const Icon(
-                  Icons.delete_forever_rounded,
-                  color: Colors.redAccent,
-                ),
+                icon: const Icon(Icons.delete_forever_rounded,
+                    color: Colors.redAccent),
                 onPressed: () async {
                   final ok = await showDialog<bool>(
                     context: context,
                     builder: (_) => AlertDialog(
-                      title: const Text("Видалити запис?"),
-                      content: const Text("Це незворотна дія."),
+                      title: Text(t.clearAllTitle),
+                      content: Text(t.clearAllWarning),
                       actions: [
                         TextButton(
-                          onPressed: () =>
-                              Navigator.pop(context, false),
-                          child: const Text("Скасувати"),
+                          onPressed: () => Navigator.pop(context, false),
+                          child: Text(t.cancel),
                         ),
                         ElevatedButton(
-                          onPressed: () =>
-                              Navigator.pop(context, true),
-                          child: const Text("Видалити"),
+                          onPressed: () => Navigator.pop(context, true),
+                          child: Text(t.delete),
                         ),
                       ],
                     ),

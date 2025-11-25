@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+// ✅ ПРАВИЛЬНИЙ ІМПОРТ ЛОКАЛІЗАЦІЙ
+import '../l10n/app_localizations.dart';
+
 import '../models/diary_entry.dart';
 import '../data/asfin_memory.dart';
 import '../utils/date_format.dart';
@@ -24,13 +28,11 @@ class _EntryLuminState extends State<EntryLumin> {
 
     if (widget.existing != null) {
       final raw = widget.existing!.chronicleText;
-
       final parts = raw.split('\n');
 
       _titleCtrl.text = parts.isNotEmpty ? parts.first.trim() : "";
-      _textCtrl.text = parts.length > 1
-          ? parts.sublist(1).join("\n").trim()
-          : "";
+      _textCtrl.text =
+      parts.length > 1 ? parts.sublist(1).join("\n").trim() : "";
     }
   }
 
@@ -50,8 +52,6 @@ class _EntryLuminState extends State<EntryLumin> {
       final now = DateTime.now();
       final title = _titleCtrl.text.trim();
       final body = _textCtrl.text.trim();
-
-      // Єдина правильна структура збереження
       final combined = "$title\n$body";
 
       DiaryEntry entry;
@@ -80,30 +80,27 @@ class _EntryLuminState extends State<EntryLumin> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final isEditing = widget.existing != null;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Редагувати запис' : 'Новий запис'),
+        title: Text(isEditing ? t.editEntry : t.newEntry),
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             if (isEditing) ...[
-              // 🕒 Дата створення
               Text(
-                "Створено: ${AsfinDate.format(widget.existing!.bornAt)}",
+                "${t.createdAt}: ${AsfinDate.format(widget.existing!.bornAt)}",
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
-
               if (widget.existing!.tunedAt != widget.existing!.bornAt)
                 Text(
-                  "Оновлено: ${AsfinDate.format(widget.existing!.tunedAt)}",
+                  "${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
                   style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
-
               const SizedBox(height: 10),
             ],
 
@@ -114,11 +111,9 @@ class _EntryLuminState extends State<EntryLumin> {
                   children: [
                     TextFormField(
                       controller: _titleCtrl,
-                      decoration:
-                      const InputDecoration(labelText: 'Заголовок'),
-                      validator: (v) =>
-                      (v == null || v.trim().isEmpty)
-                          ? 'Вкажи заголовок'
+                      decoration: InputDecoration(labelText: t.createTitleHint),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? t.titleRequired
                           : null,
                     ),
 
@@ -127,13 +122,11 @@ class _EntryLuminState extends State<EntryLumin> {
                     Expanded(
                       child: TextFormField(
                         controller: _textCtrl,
-                        decoration:
-                        const InputDecoration(labelText: 'Текст'),
+                        decoration: InputDecoration(labelText: t.createContentHint),
                         maxLines: null,
                         expands: true,
-                        validator: (v) =>
-                        (v == null || v.trim().isEmpty)
-                            ? 'Напиши щось у записі'
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? t.contentRequired
                             : null,
                       ),
                     ),
@@ -145,9 +138,7 @@ class _EntryLuminState extends State<EntryLumin> {
                       child: ElevatedButton.icon(
                         onPressed: _saving ? null : _save,
                         icon: const Icon(Icons.save_rounded),
-                        label: Text(_saving
-                            ? 'Збереження…'
-                            : 'Зберегти'),
+                        label: Text(_saving ? t.saving : t.saveEntry),
                       ),
                     ),
                   ],

@@ -1,0 +1,184 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Ukrainian (`uk`).
+class AppLocalizationsUk extends AppLocalizations {
+  AppLocalizationsUk([String locale = 'uk']) : super(locale);
+
+  @override
+  String get appName => 'Mitsuri Diary';
+
+  @override
+  String get homeTitle => 'Mitsuri Diary';
+
+  @override
+  String get emptyList => 'Упс! Тут самотньо 😭';
+
+  @override
+  String get newEntry => 'Новий запис';
+
+  @override
+  String get settings => 'Налаштування';
+
+  @override
+  String get about => 'Про застосунок';
+
+  @override
+  String get theme => 'Тема';
+
+  @override
+  String get language => 'Мова';
+
+  @override
+  String get lightTheme => 'Світла';
+
+  @override
+  String get darkTheme => 'Темна';
+
+  @override
+  String get systemTheme => 'Системна';
+
+  @override
+  String get createTitleHint => 'Заголовок';
+
+  @override
+  String get createContentHint => 'Напиши свої думки тут...';
+
+  @override
+  String get saveEntry => 'Зберегти';
+
+  @override
+  String get entrySaved => 'Запис збережено';
+
+  @override
+  String get backupPasswordTitle => 'Пароль для бекапу';
+
+  @override
+  String get enterPassword => 'Введи пароль';
+
+  @override
+  String get backupCreated => 'Бекап створено!';
+
+  @override
+  String get backupError => 'Помилка бекапу';
+
+  @override
+  String get invalidBackupFile => 'Файл має бути .mitsu або .zip';
+
+  @override
+  String get backupRestored => 'Бекап імпортовано!';
+
+  @override
+  String get importError => 'Помилка імпорту';
+
+  @override
+  String get setPinTitle => 'Встановити PIN';
+
+  @override
+  String get enterPin => 'Введи PIN';
+
+  @override
+  String get pinSaved => 'PIN збережено!';
+
+  @override
+  String get removePinQuestion => 'Видалити PIN?';
+
+  @override
+  String get removePinDescription => 'Захист застосунку буде вимкнено.';
+
+  @override
+  String get pinRemoved => 'PIN видалено.';
+
+  @override
+  String get clearAllTitle => 'Очистити всі записи?';
+
+  @override
+  String get clearAllWarning => 'Це незворотна дія.';
+
+  @override
+  String get allNotesDeleted => 'Усі записи видалено.';
+
+  @override
+  String get ok => 'ОК';
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String get delete => 'Видалити';
+
+  @override
+  String get current => 'Поточний';
+
+  @override
+  String get none => 'немає';
+
+  @override
+  String get enabled => 'встановлено';
+
+  @override
+  String get setOrChangePin => 'Встановити / змінити PIN';
+
+  @override
+  String get removePin => 'Видалити PIN';
+
+  @override
+  String get removeProtection => 'Зняти захист';
+
+  @override
+  String get createBackup => 'Створити резервну копію';
+
+  @override
+  String get zipOrMitsu => 'ZIP або .mitsu';
+
+  @override
+  String get restoreBackup => 'Відновити з бекапу';
+
+  @override
+  String get selectBackupFile => 'Обрати файл';
+
+  @override
+  String get changeLanguage => 'Змінити мову';
+
+  @override
+  String get aboutApp => 'Інформація про Mitsuri Diary';
+
+  @override
+  String get clearAllNotes => 'Очистити всі нотатки';
+
+  @override
+  String get irreversibleAction => 'Незворотна дія';
+
+  @override
+  String get editEntry => 'Редагувати запис';
+
+  @override
+  String get createdAt => 'Створено';
+
+  @override
+  String get updatedAt => 'Оновлено';
+
+  @override
+  String get titleRequired => 'Вкажи заголовок';
+
+  @override
+  String get contentRequired => 'Напиши щось у записі';
+
+  @override
+  String get saving => 'Збереження…';
+
+  @override
+  String get aboutDescription => 'Особистий зашифрований щоденник з атмосферою Асфінії.';
+
+  @override
+  String get developer => 'Розробник';
+
+  @override
+  String get appVersion => 'Версія застосунку';
+
+  @override
+  String get luminRecords => 'Ваші Люмінарні Записи';
+}

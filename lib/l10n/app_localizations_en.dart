@@ -1,0 +1,184 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Mitsuri Diary';
+
+  @override
+  String get homeTitle => 'Mitsuri Diary';
+
+  @override
+  String get emptyList => 'Oops! It\'s lonely here 😭';
+
+  @override
+  String get newEntry => 'New entry';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get about => 'About app';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get systemTheme => 'System';
+
+  @override
+  String get createTitleHint => 'Title';
+
+  @override
+  String get createContentHint => 'Write your thoughts here...';
+
+  @override
+  String get saveEntry => 'Save';
+
+  @override
+  String get entrySaved => 'Entry saved';
+
+  @override
+  String get backupPasswordTitle => 'Backup password';
+
+  @override
+  String get enterPassword => 'Enter password';
+
+  @override
+  String get backupCreated => 'Backup created!';
+
+  @override
+  String get backupError => 'Backup error';
+
+  @override
+  String get invalidBackupFile => 'The file must be .mitsu or .zip';
+
+  @override
+  String get backupRestored => 'Backup restored!';
+
+  @override
+  String get importError => 'Import error';
+
+  @override
+  String get setPinTitle => 'Set PIN';
+
+  @override
+  String get enterPin => 'Enter PIN';
+
+  @override
+  String get pinSaved => 'PIN saved!';
+
+  @override
+  String get removePinQuestion => 'Remove PIN?';
+
+  @override
+  String get removePinDescription => 'App protection will be disabled.';
+
+  @override
+  String get pinRemoved => 'PIN removed.';
+
+  @override
+  String get clearAllTitle => 'Delete all notes?';
+
+  @override
+  String get clearAllWarning => 'This action cannot be undone.';
+
+  @override
+  String get allNotesDeleted => 'All notes have been deleted.';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get current => 'Current';
+
+  @override
+  String get none => 'none';
+
+  @override
+  String get enabled => 'enabled';
+
+  @override
+  String get setOrChangePin => 'Set / change PIN';
+
+  @override
+  String get removePin => 'Remove PIN';
+
+  @override
+  String get removeProtection => 'Disable protection';
+
+  @override
+  String get createBackup => 'Create backup';
+
+  @override
+  String get zipOrMitsu => 'ZIP or .mitsu';
+
+  @override
+  String get restoreBackup => 'Restore from backup';
+
+  @override
+  String get selectBackupFile => 'Select backup file';
+
+  @override
+  String get changeLanguage => 'Change language';
+
+  @override
+  String get aboutApp => 'About Mitsuri Diary';
+
+  @override
+  String get clearAllNotes => 'Delete all notes';
+
+  @override
+  String get irreversibleAction => 'This action is irreversible';
+
+  @override
+  String get editEntry => 'Edit entry';
+
+  @override
+  String get createdAt => 'Created';
+
+  @override
+  String get updatedAt => 'Updated';
+
+  @override
+  String get titleRequired => 'Enter a title';
+
+  @override
+  String get contentRequired => 'Write something in the entry';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get aboutDescription => 'A personal encrypted diary with the gentle atmosphere of Asfinia.';
+
+  @override
+  String get developer => 'Developer';
+
+  @override
+  String get appVersion => 'App version';
+
+  @override
+  String get luminRecords => 'Your Luminary Records';
+}

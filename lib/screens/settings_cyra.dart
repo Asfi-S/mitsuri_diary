@@ -1,17 +1,26 @@
 // lib/screens/settings_cyra.dart
 
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import '../l10n/app_localizations.dart';
 
 import '../data/mitsuri_backup.dart';
 import '../data/mitsuri_restore.dart';
 import '../data/asfin_memory.dart';
 import '../services/celestium_chest.dart';
+
 import 'about_mitsuri.dart';
 
+
 class SettingsCyra extends StatefulWidget {
-  const SettingsCyra({super.key});
+  final Function(Locale) onChangeLanguage;
+
+  const SettingsCyra({
+    super.key,
+    required this.onChangeLanguage,
+  });
 
   @override
   State<SettingsCyra> createState() => _SettingsCyraState();
@@ -33,16 +42,16 @@ class _SettingsCyraState extends State<SettingsCyra> {
   }
 
   // ---------------------------------------------------------------------------
-  // БЕКАП ZIP (оновлений)
+  // BACKUP CREATE
   // ---------------------------------------------------------------------------
 
   Future<void> _createBackup() async {
-    if (_processing) return;
+    final t = AppLocalizations.of(context)!;
 
     final ctrl = TextEditingController();
     final password = await _askPassword(
-      title: "Пароль для бекапу",
-      hint: "Введи пароль",
+      title: t.backupPasswordTitle,
+      hint: t.enterPassword,
       controller: ctrl,
     );
 
@@ -52,39 +61,34 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
     try {
       final file = await MitsuriBackup.createBackup(password);
-      _toast("Бекап створено!\n${file.path.split('/').last}");
+      _toast("${t.backupCreated}\n${file.path.split('/').last}");
     } catch (e) {
-      _toast("Помилка бекапу: $e");
+      _toast("${t.backupError}: $e");
     } finally {
       setState(() => _processing = false);
     }
   }
 
   // ---------------------------------------------------------------------------
-  // ІМПОРТ ZIP / .mitsu (оновлений)
+  // BACKUP RESTORE
   // ---------------------------------------------------------------------------
 
   Future<void> _importBackup() async {
-    if (_processing) return;
+    final t = AppLocalizations.of(context)!;
 
-    final picked = await FilePicker.platform.pickFiles(
-      allowMultiple: false,
-      type: FileType.any,
-    );
-
+    final picked = await FilePicker.platform.pickFiles();
     if (picked == null) return;
 
     final path = picked.files.single.path!;
-    if (!path.toLowerCase().endsWith(".mitsu") &&
-        !path.toLowerCase().endsWith(".zip")) {
-      _toast("Файл має бути .mitsu або .zip");
+    if (!path.endsWith(".mitsu") && !path.endsWith(".zip")) {
+      _toast(t.invalidBackupFile);
       return;
     }
 
     final ctrl = TextEditingController();
     final password = await _askPassword(
-      title: "Пароль бекапу",
-      hint: "Введи пароль",
+      title: t.backupPasswordTitle,
+      hint: t.enterPassword,
       controller: ctrl,
     );
 
@@ -94,9 +98,9 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
     try {
       await MitsuriRestore.importBackup(File(path), password);
-      _toast("Бекап імпортовано!");
+      _toast(t.backupRestored);
     } catch (e) {
-      _toast("Помилка імпорту: $e");
+      _toast("${t.importError}: $e");
     } finally {
       setState(() => _processing = false);
     }
@@ -107,42 +111,52 @@ class _SettingsCyraState extends State<SettingsCyra> {
   // ---------------------------------------------------------------------------
 
   Future<void> _setPin() async {
+    final t = AppLocalizations.of(context)!;
+
     final ctrl = TextEditingController();
     final pin = await _askPassword(
-      title: "Встановити PIN",
-      hint: "Введи PIN",
+      title: t.setPinTitle,
+      hint: t.enterPin,
       controller: ctrl,
     );
 
     if (pin == null || pin.isEmpty) return;
 
     await CelestiumChest().savePin(pin);
-    _toast("PIN збережено!");
+    _toast(t.pinSaved);
     _loadPin();
   }
 
   Future<void> _removePin() async {
+    final t = AppLocalizations.of(context)!;
+
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Видалити PIN?"),
-        content: const Text("Захист застосунку буде вимкнено."),
+        title: Text(t.removePinQuestion),
+        content: Text(t.removePinDescription),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Скасувати")),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text("Видалити")),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.delete),
+          ),
         ],
       ),
     );
 
     if (ok == true) {
       await CelestiumChest().clearPin();
-      _toast("PIN видалено.");
+      _toast(t.pinRemoved);
       _loadPin();
     }
   }
 
   // ---------------------------------------------------------------------------
-  // ПРО ЗАСТОСУНОК
+  // ABOUT
   // ---------------------------------------------------------------------------
 
   Future<void> _openAbout() async {
@@ -153,30 +167,32 @@ class _SettingsCyraState extends State<SettingsCyra> {
   }
 
   // ---------------------------------------------------------------------------
-  // ВИДАЛИТИ ВСЕ
+  // CLEAR ALL NOTES
   // ---------------------------------------------------------------------------
 
   Future<void> _clearAll() async {
+    final t = AppLocalizations.of(context)!;
+
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Очистити всі записи?"),
-        content: const Text("Це незворотна дія."),
+        title: Text(t.clearAllTitle),
+        content: Text(t.clearAllWarning),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Скасувати")),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text("Видалити")),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
         ],
       ),
     );
 
     if (ok == true) {
       await AsfinMemory.notesBox?.clear();
-      _toast("Усі записи видалено.");
+      _toast(t.allNotesDeleted);
     }
   }
 
   // ---------------------------------------------------------------------------
-  // Діалог пароля
+  // PASSWORD DIALOG
   // ---------------------------------------------------------------------------
 
   Future<String?> _askPassword({
@@ -194,8 +210,8 @@ class _SettingsCyraState extends State<SettingsCyra> {
           decoration: InputDecoration(hintText: hint),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Скасувати")),
-          ElevatedButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text("ОК")),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context)!.cancel)),
+          ElevatedButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: Text("OK")),
         ],
       ),
     );
@@ -216,13 +232,15 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context);
+    final t = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Налаштування"),
+        title: Text(t.settings),
         centerTitle: true,
       ),
+
       body: AbsorbPointer(
         absorbing: _processing,
         child: Stack(
@@ -230,29 +248,50 @@ class _SettingsCyraState extends State<SettingsCyra> {
             ListView(
               padding: const EdgeInsets.all(20),
               children: [
+                // -------------------------------------------------------------------
+                // BACKUP
+                // -------------------------------------------------------------------
                 _buildItem(
                   icon: Icons.backup_rounded,
                   color: Colors.pinkAccent,
-                  title: "Створити резервну копію",
-                  subtitle: "ZIP або .mitsu",
+                  title: t.createBackup,
+                  subtitle: t.zipOrMitsu,
                   onTap: _createBackup,
                 ),
 
                 _buildItem(
                   icon: Icons.restore_rounded,
                   color: Colors.purple,
-                  title: "Відновити з бекапу",
-                  subtitle: "Обрати файл .zip або .mitsu",
+                  title: t.restoreBackup,
+                  subtitle: t.selectBackupFile,
                   onTap: _importBackup,
                 ),
 
-                const Divider(height: 30),
+                const Divider(),
 
+                // -------------------------------------------------------------------
+                // LANGUAGE
+                // -------------------------------------------------------------------
+                _buildItem(
+                  icon: Icons.language_rounded,
+                  color: Colors.teal,
+                  title: t.language,
+                  subtitle: t.changeLanguage,
+                  onTap: () {
+                    _showLanguageDialog();
+                  },
+                ),
+
+                const Divider(),
+
+                // -------------------------------------------------------------------
+                // PIN
+                // -------------------------------------------------------------------
                 _buildItem(
                   icon: Icons.lock_rounded,
                   color: Colors.blueAccent,
-                  title: "Встановити / змінити PIN",
-                  subtitle: "Поточний: ${_currentPin == null ? "немає" : "встановлено"}",
+                  title: t.setOrChangePin,
+                  subtitle: "${t.current}: ${_currentPin == null ? t.none : t.enabled}",
                   onTap: _setPin,
                 ),
 
@@ -260,28 +299,28 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   _buildItem(
                     icon: Icons.lock_open_rounded,
                     color: Colors.orange,
-                    title: "Видалити PIN",
-                    subtitle: "Зняти захист",
+                    title: t.removePin,
+                    subtitle: t.removeProtection,
                     onTap: _removePin,
                   ),
 
-                const Divider(height: 30),
+                const Divider(),
 
                 _buildItem(
                   icon: Icons.info_rounded,
                   color: Colors.blueGrey,
-                  title: "Про застосунок",
-                  subtitle: "Інформація про Mitsuri Diary",
+                  title: t.about,
+                  subtitle: t.aboutApp,
                   onTap: _openAbout,
                 ),
 
-                const Divider(height: 30),
+                const Divider(),
 
                 _buildItem(
                   icon: Icons.delete_forever,
                   color: Colors.redAccent,
-                  title: "Очистити всі нотатки",
-                  subtitle: "Незворотна дія",
+                  title: t.clearAllNotes,
+                  subtitle: t.irreversibleAction,
                   onTap: _clearAll,
                 ),
 
@@ -291,7 +330,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   child: Text(
                     "© 2025 Asfinian Studio",
                     style: TextStyle(
-                      color: scheme.brightness == Brightness.dark
+                      color: theme.brightness == Brightness.dark
                           ? Colors.white70
                           : Colors.black54,
                       fontSize: 12,
@@ -305,6 +344,40 @@ class _SettingsCyraState extends State<SettingsCyra> {
           ],
         ),
       ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // LANGUAGE SELECTOR DIALOG
+  // ---------------------------------------------------------------------------
+
+  void _showLanguageDialog() {
+    showDialog(
+      context: context,
+      builder: (_) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(context)!.language),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: const Text("English"),
+                onTap: () {
+                  widget.onChangeLanguage(const Locale('en'));
+                  Navigator.pop(context);
+                },
+              ),
+              ListTile(
+                title: const Text("Українська"),
+                onTap: () {
+                  widget.onChangeLanguage(const Locale('uk'));
+                  Navigator.pop(context);
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

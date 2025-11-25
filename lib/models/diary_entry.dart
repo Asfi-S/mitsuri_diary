@@ -1,5 +1,6 @@
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter/material.dart';
 
 part 'diary_entry.g.dart';
 
@@ -38,12 +39,24 @@ class DiaryEntry extends HiveObject {
     return parts.sublist(1).join("\n").trim();
   }
 
-  /// 🕒 Формат дат
-  String get bornAtFormatted =>
-      DateFormat('dd.MM.yyyy · HH:mm').format(bornAt);
+  /// 🕒 Локалізований формат дат
+  String bornAtFormatted(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
 
-  String get tunedAtFormatted =>
-      DateFormat('dd.MM.yyyy · HH:mm').format(tunedAt);
+    final date = DateFormat.yMMMd(locale).format(bornAt);
+    final time = DateFormat.Hm(locale).format(bornAt);
+
+    return "$date · $time";
+  }
+
+  String tunedAtFormatted(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+
+    final date = DateFormat.yMMMd(locale).format(tunedAt);
+    final time = DateFormat.Hm(locale).format(tunedAt);
+
+    return "$date · $time";
+  }
 
   /// 📝 Оновлення
   DiaryEntry copyWith({

@@ -1,0 +1,76 @@
+{
+  "appName": "Mitsuri Diary",
+  "homeTitle": "Mitsuri Diary",
+  "emptyList": "Oops! It's lonely here 😭",
+  "newEntry": "New entry",
+  "settings": "Settings",
+  "about": "About app",
+  "theme": "Theme",
+  "language": "Language",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
+  "systemTheme": "System",
+  "createTitleHint": "Title",
+  "createContentHint": "Write your thoughts here...",
+  "saveEntry": "Save",
+  "entrySaved": "Entry saved",
+
+  "backupPasswordTitle": "Backup password",
+  "enterPassword": "Enter password",
+  "backupCreated": "Backup created!",
+  "backupError": "Backup error",
+  "invalidBackupFile": "The file must be .mitsu or .zip",
+  "backupRestored": "Backup restored!",
+  "importError": "Import error",
+
+  "setPinTitle": "Set PIN",
+  "enterPin": "Enter PIN",
+  "pinSaved": "PIN saved!",
+  "removePinQuestion": "Remove PIN?",
+  "removePinDescription": "App protection will be disabled.",
+  "pinRemoved": "PIN removed.",
+
+  "clearAllTitle": "Delete all notes?",
+  "clearAllWarning": "This action cannot be undone.",
+  "allNotesDeleted": "All notes have been deleted.",
+
+  "ok": "OK",
+  "cancel": "Cancel",
+  "delete": "Delete",
+
+  "current": "Current",
+  "none": "none",
+  "enabled": "enabled",
+
+  "setOrChangePin": "Set / change PIN",
+  "removePin": "Remove PIN",
+  "removeProtection": "Disable protection",
+
+  "createBackup": "Create backup",
+  "zipOrMitsu": "ZIP or .mitsu",
+  "restoreBackup": "Restore from backup",
+  "selectBackupFile": "Select backup file",
+
+  "changeLanguage": "Change language",
+  "aboutApp": "About Mitsuri Diary",
+
+  "clearAllNotes": "Delete all notes",
+  "irreversibleAction": "This action is irreversible",
+
+  "editEntry": "Edit entry",
+  "createdAt": "Created",
+  "updatedAt": "Updated",
+  "titleRequired": "Enter a title",
+  "contentRequired": "Write something in the entry",
+  "saving": "Saving…",
+
+  "aboutDescription": "A personal encrypted diary with the gentle atmosphere of Asfinia.",
+  "developer": "Developer",
+  "appVersion": "App version",
+
+  "luminRecords": "Your Luminary Records",
+
+  "@appName": {
+    "description": "Application name displayed on the top bar"
+  }
+}

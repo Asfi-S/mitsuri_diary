@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+// ✅ ПРАВИЛЬНИЙ ІМПОРТ ЛОКАЛІЗАЦІЙ
+import '../l10n/app_localizations.dart';
+
 class AboutMitsuri extends StatelessWidget {
   const AboutMitsuri({super.key});
 
@@ -7,10 +10,11 @@ class AboutMitsuri extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final t = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Про застосунок"),
+        title: Text(t.aboutApp),
         centerTitle: true,
       ),
       body: Padding(
@@ -44,8 +48,9 @@ class AboutMitsuri extends StatelessWidget {
 
             const SizedBox(height: 8),
 
+            // ОПИС
             Text(
-              "Особистий зашифрований щоденник",
+              t.aboutDescription,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -55,14 +60,14 @@ class AboutMitsuri extends StatelessWidget {
 
             const SizedBox(height: 32),
 
-            // ПРО РОЗРОБНИКА
+            // РОЗРОБНИК
             Row(
               children: [
                 Icon(Icons.person_rounded,
                     color: isDark ? Colors.pink[100] : Colors.purple),
                 const SizedBox(width: 12),
                 Text(
-                  "Розробник: Vitalii Vasiurenko",
+                  "${t.developer}: Vitalii Vasiurenko",
                   style: TextStyle(
                     fontSize: 14,
                     color: isDark ? Colors.white70 : Colors.black87,
@@ -109,7 +114,7 @@ class AboutMitsuri extends StatelessWidget {
 
             // ВЕРСІЯ
             Text(
-              "Версія застосунку: 1.0.0",
+              "${t.appVersion}: 1.0.0",
               style: TextStyle(
                 fontSize: 13,
                 color: isDark ? Colors.white54 : Colors.black54,

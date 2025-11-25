@@ -1,5 +1,10 @@
 // lib/main.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+// ✅ ПРАВИЛЬНИЙ ІМПОРТ ЛОКАЛІЗАЦІЙ (flutter_intl)
+import 'l10n/app_localizations.dart';
+
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'models/diary_entry.dart';
@@ -15,22 +20,21 @@ import 'theme/mitsuri_dark.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 🟣 1. Запуск Hive
+  // 🟣 1. Hive
   await Hive.initFlutter();
 
-  // 🟡 2. Реєстрація адаптера DiaryEntry
   if (!Hive.isAdapterRegistered(1)) {
     Hive.registerAdapter(DiaryEntryAdapter());
   }
 
-  // 🔐 3. Отримуємо AES-ключ для шифрування локальної бази
+  // 🔐 2. AES-ключ
   final chest = CelestiumChest();
   final aesKey = await chest.getOrCreateCipherKey();
 
-  // 📦 4. Відкриваємо зашифровану коробку Hive
+  // 📦 3. Шифрована локальна база
   await AsfinMemory.initWithKey(aesKey);
 
-  // 🚀 5. Запуск застосунку
+  // 🚀 4. Запуск застосунку
   runApp(const MitsuriDiary());
 }
 
@@ -43,11 +47,18 @@ class MitsuriDiary extends StatefulWidget {
 
 class _MitsuriDiaryState extends State<MitsuriDiary> {
   ThemeMode _crystalTheme = ThemeMode.light;
+  Locale? _currentLocale;
 
   void _switchTheme() {
     setState(() {
       _crystalTheme =
       _crystalTheme == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
+
+  void _changeLanguage(Locale locale) {
+    setState(() {
+      _currentLocale = locale;
     });
   }
 
@@ -57,18 +68,33 @@ class _MitsuriDiaryState extends State<MitsuriDiary> {
       title: "Mitsuri Diary",
       debugShowCheckedModeBanner: false,
 
-      // 🎨 Теми інтерфейсу
+      // 🌍 Локалізація
+      localizationsDelegates: const [
+        AppLocalizations.delegate,                      // ✔ твоя локалізація
+        GlobalMaterialLocalizations.delegate,           // ✔ від Flutter
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+
+      supportedLocales: const [
+        Locale('en'),
+        Locale('uk'),
+      ],
+
+      locale: _currentLocale,   // ✔ активна мова
+
+      // 🎨 Теми
       theme: mitsuriLight,
       darkTheme: mitsuriDark,
       themeMode: _crystalTheme,
 
-      // 🔐 Увімкни PIN-захист тут:
+      // 🔐 PIN → Home
       home: LockGate(
-        child: HomeAsfin(onToggleTheme: _switchTheme),
+        child: HomeAsfin(
+          onToggleTheme: _switchTheme,
+          onChangeLanguage: _changeLanguage,
+        ),
       ),
-
-      // ❗ Якщо хочеш без PIN:
-      // home: HomeAsfin(onToggleTheme: _switchTheme),
     );
   }
 }

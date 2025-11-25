@@ -1,0 +1,76 @@
+{
+  "appName": "Mitsuri Diary",
+  "homeTitle": "Mitsuri Diary",
+  "emptyList": "Упс! Тут самотньо 😭",
+  "newEntry": "Новий запис",
+  "settings": "Налаштування",
+  "about": "Про застосунок",
+  "theme": "Тема",
+  "language": "Мова",
+  "lightTheme": "Світла",
+  "darkTheme": "Темна",
+  "systemTheme": "Системна",
+  "createTitleHint": "Заголовок",
+  "createContentHint": "Напиши свої думки тут...",
+  "saveEntry": "Зберегти",
+  "entrySaved": "Запис збережено",
+
+  "backupPasswordTitle": "Пароль для бекапу",
+  "enterPassword": "Введи пароль",
+  "backupCreated": "Бекап створено!",
+  "backupError": "Помилка бекапу",
+  "invalidBackupFile": "Файл має бути .mitsu або .zip",
+  "backupRestored": "Бекап імпортовано!",
+  "importError": "Помилка імпорту",
+
+  "setPinTitle": "Встановити PIN",
+  "enterPin": "Введи PIN",
+  "pinSaved": "PIN збережено!",
+  "removePinQuestion": "Видалити PIN?",
+  "removePinDescription": "Захист застосунку буде вимкнено.",
+  "pinRemoved": "PIN видалено.",
+
+  "clearAllTitle": "Очистити всі записи?",
+  "clearAllWarning": "Це незворотна дія.",
+  "allNotesDeleted": "Усі записи видалено.",
+
+  "ok": "ОК",
+  "cancel": "Скасувати",
+  "delete": "Видалити",
+
+  "current": "Поточний",
+  "none": "немає",
+  "enabled": "встановлено",
+
+  "setOrChangePin": "Встановити / змінити PIN",
+  "removePin": "Видалити PIN",
+  "removeProtection": "Зняти захист",
+
+  "createBackup": "Створити резервну копію",
+  "zipOrMitsu": "ZIP або .mitsu",
+  "restoreBackup": "Відновити з бекапу",
+  "selectBackupFile": "Обрати файл",
+
+  "changeLanguage": "Змінити мову",
+  "aboutApp": "Інформація про Mitsuri Diary",
+
+  "clearAllNotes": "Очистити всі нотатки",
+  "irreversibleAction": "Незворотна дія",
+
+  "editEntry": "Редагувати запис",
+  "createdAt": "Створено",
+  "updatedAt": "Оновлено",
+  "titleRequired": "Вкажи заголовок",
+  "contentRequired": "Напиши щось у записі",
+  "saving": "Збереження…",
+
+  "aboutDescription": "Особистий зашифрований щоденник з атмосферою Асфінії.",
+  "developer": "Розробник",
+  "appVersion": "Версія застосунку",
+
+  "luminRecords": "Ваші Люмінарні Записи",
+
+  "@appName": {
+    "description": "Назва застосунку, відображається вгорі"
+  }
+}
