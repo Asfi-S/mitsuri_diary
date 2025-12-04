@@ -30,6 +30,10 @@ dependencies:
   saf: ^1.0.4
   file_picker: ^8.0.0
   path_provider: ^2.1.4
+  file_saver: ^0.2.8         # ⬅⬅⬅ ДОДАНО
+
+  # 🔑 Доступи (на майбутнє)
+  permission_handler: ^12.0.1 # не обов'язково, але стане в пригоді
 
   # 🎨 UI та графіка
   cupertino_icons: ^1.0.8
@@ -74,7 +78,6 @@ flutter:
       fonts:
         - asset: assets/fonts/mitsuri_font.ttf
 
-
 # ------------------------------------------
 #  LOCALIZATION (GEN-L10N via flutter_intl)
 # ------------------------------------------
@@ -86,7 +89,6 @@ localizations:
   template-arb-file: app_en.arb
   output-localization-file: app_localizations.dart
 
-
 # ------------------------------------------
 #  ICONS
 # ------------------------------------------
@@ -97,18 +99,16 @@ flutter_launcher_icons:
   adaptive_icon_background: "#F8BBD0"
   adaptive_icon_foreground: "assets/icon/mitsuri_icon.png"
 
-
 # ------------------------------------------
 #  SPLASH SCREEN
 # ------------------------------------------
 flutter_native_splash:
   color: "#FCE4EC"
-  image: assets/icon/mitsuri_icon.png
+  image: assets/icon/mitsuri_icon.png"
   android: true
   ios: true
   android_gravity: center
   ios_content_mode: center
-
 
 # ------------------------------------------
 #  WINDOWS INSTALLER (MSIX)

@@ -1,63 +1,59 @@
 // lib/data/mitsuri_restore.dart
 
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
-import 'dart:typed_data';
-
 
 import '../data/asfin_memory.dart';
 import '../models/diary_entry.dart';
 import '../services/celestium_chest.dart';
 
 class MitsuriRestore {
-  /// Вибір файлу через FilePicker — працює на всіх платформах
+  /// Вибір файлу через FilePicker (Android/iOS/Web/PC)
   static Future<Uint8List?> pickBackupFile() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['zip', 'mitsu'],
+      withData: true,            // 🔥 критично важливо
     );
 
     if (result == null) return null;
 
-    final bytes = result.files.single.bytes;
-    final path = result.files.single.path;
-
-    if (bytes != null) return bytes; // Android/iOS/Web
-
-    if (path != null) {
-      return await File(path).readAsBytes(); // Windows/macOS/Linux
-    }
-
-    return null;
+    return result.files.single.bytes; // результат гарантовано у байтах
   }
 
-  /// Імпорт даних прямо з байтів
-  static Future<void> importBackupBytes(Uint8List bytes, String password) async {
-    // 1 — розпаковуємо ZIP
-    final archive = ZipDecoder().decodeBytes(bytes);
+  /// Відновлення з байтів ZIP
+  static Future<bool> importBackupBytes(Uint8List bytes, String password) async {
+    try {
+      // 1 — Розпаковуємо ZIP
+      final archive = ZipDecoder().decodeBytes(bytes);
 
-    // 2 — шукаємо backup.mitsu
-    final mitsu = archive.files.firstWhere(
-          (file) => file.name == "backup.mitsu",
-      orElse: () => throw Exception("Файл backup.mitsu не знайдено!"),
-    );
+      // 2 — Дістаємо backup.mitsu
+      final file = archive.files.firstWhere(
+            (f) => f.name.endsWith(".mitsu"),
+      );
 
-    final encrypted = mitsu.content as List<int>;
+      final encrypted = file.content as Uint8List;
 
-    // 3 — розшифровуємо
-    final chest = CelestiumChest();
-    final decryptedJson = await chest.decryptBackup(encrypted, password);
+      // 3 — Дешифруємо
+      final chest = CelestiumChest();
+      final jsonStr = await chest.decryptBackup(encrypted, password);
 
-    final list = jsonDecode(decryptedJson) as List;
+      // 4 — JSON → DiaryEntry
+      final list = jsonDecode(jsonStr) as List;
 
-    // 4 — перед імпортом видаляємо старе
-    await AsfinMemory.notesBox?.clear();
+      await AsfinMemory.notesBox?.clear();
 
-    // 5 — вставляємо записи
-    for (final obj in list) {
-      await AsfinMemory.save(DiaryEntry.fromJson(obj));
+      for (final item in list) {
+        await AsfinMemory.save(DiaryEntry.fromJson(item));
+      }
+
+      print("✔ Restore completed");
+      return true;
+    } catch (e) {
+      print("❌ Restore failed: $e");
+      return false;
     }
   }
 }
