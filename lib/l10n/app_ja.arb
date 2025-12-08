@@ -1,0 +1,78 @@
+{
+  "@@locale": "ja",
+
+  "appName": "ミツリ日記",
+  "homeTitle": "ミツリ日記",
+  "emptyList": "まだ何もありません… 😭",
+  "newEntry": "新しい記録",
+  "settings": "設定",
+  "about": "アプリについて",
+  "theme": "テーマ",
+  "language": "言語",
+  "lightTheme": "ライト",
+  "darkTheme": "ダーク",
+  "systemTheme": "システムに合わせる",
+  "createTitleHint": "タイトル",
+  "createContentHint": "ここに思いを書いてください…",
+  "saveEntry": "保存",
+  "entrySaved": "保存しました",
+
+  "backupPasswordTitle": "バックアップのパスワード",
+  "enterPassword": "パスワードを入力",
+  "backupCreated": "バックアップを作成しました！",
+  "backupError": "バックアップエラー",
+  "invalidBackupFile": "ファイルは .mitsu または .zip 形式である必要があります",
+  "backupRestored": "バックアップを復元しました！",
+  "importError": "インポートエラー",
+
+  "setPinTitle": "PINの設定",
+  "enterPin": "PINを入力",
+  "pinSaved": "PINを保存しました！",
+  "removePinQuestion": "PINを削除しますか？",
+  "removePinDescription": "アプリの保護が無効になります。",
+  "pinRemoved": "PINを削除しました。",
+
+  "clearAllTitle": "全てのノートを削除しますか？",
+  "clearAllWarning": "この操作は元に戻せません。",
+  "allNotesDeleted": "すべてのノートを削除しました。",
+
+  "ok": "OK",
+  "cancel": "キャンセル",
+  "delete": "削除",
+
+  "current": "現在",
+  "none": "なし",
+  "enabled": "有効",
+
+  "setOrChangePin": "PINの設定 / 変更",
+  "removePin": "PINを削除",
+  "removeProtection": "保護を無効化",
+
+  "createBackup": "バックアップを作成",
+  "zipOrMitsu": "ZIP または .mitsu",
+  "restoreBackup": "バックアップから復元",
+  "selectBackupFile": "バックアップファイルを選択",
+
+  "changeLanguage": "言語を変更",
+  "aboutApp": "ミツリ日記について",
+
+  "clearAllNotes": "全てのノートを削除",
+  "irreversibleAction": "この操作は取り消せません",
+
+  "editEntry": "編集",
+  "createdAt": "作成日",
+  "updatedAt": "更新日",
+  "titleRequired": "タイトルを入力してください",
+  "contentRequired": "内容を入力してください",
+  "saving": "保存中…",
+
+  "aboutDescription": "優しい雰囲気のアスフィニア世界を感じながら使う、個人用暗号化日記アプリ。",
+  "developer": "開発者",
+  "appVersion": "アプリバージョン",
+
+  "luminRecords": "ルミナリエントリー",
+  "pinTitle": "PIN入力",
+  "pinLabel": "PINコード",
+  "pinButton": "解除",
+  "wrongPin": "PINが正しくありません"
+}

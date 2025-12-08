@@ -99,6 +99,8 @@ class _MitsuriDiaryState extends State<MitsuriDiary> {
       supportedLocales: const [
         Locale('en'),
         Locale('uk'),
+        Locale('ja'),
+        Locale('zh','CN'),
       ],
 
       locale: _currentLocale,

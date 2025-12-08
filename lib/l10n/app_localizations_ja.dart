@@ -1,0 +1,196 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class AppLocalizationsJa extends AppLocalizations {
+  AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get appName => 'ミツリ日記';
+
+  @override
+  String get homeTitle => 'ミツリ日記';
+
+  @override
+  String get emptyList => 'まだ何もありません… 😭';
+
+  @override
+  String get newEntry => '新しい記録';
+
+  @override
+  String get settings => '設定';
+
+  @override
+  String get about => 'アプリについて';
+
+  @override
+  String get theme => 'テーマ';
+
+  @override
+  String get language => '言語';
+
+  @override
+  String get lightTheme => 'ライト';
+
+  @override
+  String get darkTheme => 'ダーク';
+
+  @override
+  String get systemTheme => 'システムに合わせる';
+
+  @override
+  String get createTitleHint => 'タイトル';
+
+  @override
+  String get createContentHint => 'ここに思いを書いてください…';
+
+  @override
+  String get saveEntry => '保存';
+
+  @override
+  String get entrySaved => '保存しました';
+
+  @override
+  String get backupPasswordTitle => 'バックアップのパスワード';
+
+  @override
+  String get enterPassword => 'パスワードを入力';
+
+  @override
+  String get backupCreated => 'バックアップを作成しました！';
+
+  @override
+  String get backupError => 'バックアップエラー';
+
+  @override
+  String get invalidBackupFile => 'ファイルは .mitsu または .zip 形式である必要があります';
+
+  @override
+  String get backupRestored => 'バックアップを復元しました！';
+
+  @override
+  String get importError => 'インポートエラー';
+
+  @override
+  String get setPinTitle => 'PINの設定';
+
+  @override
+  String get enterPin => 'PINを入力';
+
+  @override
+  String get pinSaved => 'PINを保存しました！';
+
+  @override
+  String get removePinQuestion => 'PINを削除しますか？';
+
+  @override
+  String get removePinDescription => 'アプリの保護が無効になります。';
+
+  @override
+  String get pinRemoved => 'PINを削除しました。';
+
+  @override
+  String get clearAllTitle => '全てのノートを削除しますか？';
+
+  @override
+  String get clearAllWarning => 'この操作は元に戻せません。';
+
+  @override
+  String get allNotesDeleted => 'すべてのノートを削除しました。';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get delete => '削除';
+
+  @override
+  String get current => '現在';
+
+  @override
+  String get none => 'なし';
+
+  @override
+  String get enabled => '有効';
+
+  @override
+  String get setOrChangePin => 'PINの設定 / 変更';
+
+  @override
+  String get removePin => 'PINを削除';
+
+  @override
+  String get removeProtection => '保護を無効化';
+
+  @override
+  String get createBackup => 'バックアップを作成';
+
+  @override
+  String get zipOrMitsu => 'ZIP または .mitsu';
+
+  @override
+  String get restoreBackup => 'バックアップから復元';
+
+  @override
+  String get selectBackupFile => 'バックアップファイルを選択';
+
+  @override
+  String get changeLanguage => '言語を変更';
+
+  @override
+  String get aboutApp => 'ミツリ日記について';
+
+  @override
+  String get clearAllNotes => '全てのノートを削除';
+
+  @override
+  String get irreversibleAction => 'この操作は取り消せません';
+
+  @override
+  String get editEntry => '編集';
+
+  @override
+  String get createdAt => '作成日';
+
+  @override
+  String get updatedAt => '更新日';
+
+  @override
+  String get titleRequired => 'タイトルを入力してください';
+
+  @override
+  String get contentRequired => '内容を入力してください';
+
+  @override
+  String get saving => '保存中…';
+
+  @override
+  String get aboutDescription => '優しい雰囲気のアスフィニア世界を感じながら使う、個人用暗号化日記アプリ。';
+
+  @override
+  String get developer => '開発者';
+
+  @override
+  String get appVersion => 'アプリバージョン';
+
+  @override
+  String get luminRecords => 'ルミナリエントリー';
+
+  @override
+  String get pinTitle => 'PIN入力';
+
+  @override
+  String get pinLabel => 'PINコード';
+
+  @override
+  String get pinButton => '解除';
+
+  @override
+  String get wrongPin => 'PINが正しくありません';
+}

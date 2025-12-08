@@ -1,0 +1,78 @@
+{
+  "@@locale": "zh",
+
+  "appName": "Mitsuri日记",
+  "homeTitle": "Mitsuri日记",
+  "emptyList": "这里还空空的呢 😭",
+  "newEntry": "新建记录",
+  "settings": "设置",
+  "about": "关于应用",
+  "theme": "主题",
+  "language": "语言",
+  "lightTheme": "浅色",
+  "darkTheme": "深色",
+  "systemTheme": "跟随系统",
+  "createTitleHint": "标题",
+  "createContentHint": "在这里写下你的思绪…",
+  "saveEntry": "保存",
+  "entrySaved": "已保存",
+
+  "backupPasswordTitle": "备份密码",
+  "enterPassword": "输入密码",
+  "backupCreated": "备份已创建！",
+  "backupError": "备份错误",
+  "invalidBackupFile": "文件必须为 .mitsu 或 .zip 格式",
+  "backupRestored": "备份已恢复！",
+  "importError": "导入错误",
+
+  "setPinTitle": "设置PIN码",
+  "enterPin": "输入PIN码",
+  "pinSaved": "PIN已保存！",
+  "removePinQuestion": "移除PIN？",
+  "removePinDescription": "将关闭应用保护功能。",
+  "pinRemoved": "PIN已移除。",
+
+  "clearAllTitle": "删除所有笔记？",
+  "clearAllWarning": "此操作不可撤销。",
+  "allNotesDeleted": "所有笔记已删除。",
+
+  "ok": "确定",
+  "cancel": "取消",
+  "delete": "删除",
+
+  "current": "当前",
+  "none": "无",
+  "enabled": "启用",
+
+  "setOrChangePin": "设置 / 修改PIN",
+  "removePin": "移除PIN",
+  "removeProtection": "关闭保护",
+
+  "createBackup": "创建备份",
+  "zipOrMitsu": "ZIP 或 .mitsu",
+  "restoreBackup": "从备份恢复",
+  "selectBackupFile": "选择备份文件",
+
+  "changeLanguage": "更改语言",
+  "aboutApp": "关于Mitsuri日记",
+
+  "clearAllNotes": "删除全部笔记",
+  "irreversibleAction": "此操作无法恢复",
+
+  "editEntry": "编辑",
+  "createdAt": "创建时间",
+  "updatedAt": "更新时间",
+  "titleRequired": "请输入标题",
+  "contentRequired": "请输入内容",
+  "saving": "保存中…",
+
+  "aboutDescription": "一款具有柔和Asfinia氛围的私人加密日记。",
+  "developer": "开发者",
+  "appVersion": "应用版本",
+
+  "luminRecords": "你的光之记录",
+  "pinTitle": "输入PIN",
+  "pinLabel": "PIN码",
+  "pinButton": "解锁",
+  "wrongPin": "PIN不正确"
+}

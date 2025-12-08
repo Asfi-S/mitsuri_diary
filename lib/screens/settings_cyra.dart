@@ -329,6 +329,8 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
   // LANGUAGE SELECTOR
 
+  // LANGUAGE SELECTOR
+
   void _showLanguageDialog() {
     final t = AppLocalizations.of(context)!;
 
@@ -351,6 +353,20 @@ class _SettingsCyraState extends State<SettingsCyra> {
                 title: const Text("Українська"),
                 onTap: () {
                   widget.onChangeLanguage(const Locale('uk'));
+                  Navigator.pop(context);
+                },
+              ),
+              ListTile(
+                title: const Text("日本語"),
+                onTap: () {
+                  widget.onChangeLanguage(const Locale('ja'));
+                  Navigator.pop(context);
+                },
+              ),
+              ListTile(
+                title: const Text("中文 (简体，中国)"),
+                onTap: () {
+                  widget.onChangeLanguage(const Locale('zh','CN'));
                   Navigator.pop(context);
                 },
               ),
