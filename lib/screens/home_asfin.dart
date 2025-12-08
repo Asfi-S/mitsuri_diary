@@ -5,8 +5,12 @@ import '../data/asfin_memory.dart';
 import '../models/diary_entry.dart';
 import 'entry_lumin.dart';
 import 'settings_cyra.dart';
+
 // 🆕 календар
 import 'calendar_view.dart';
+
+// 🆕 пошук
+import '../widgets/search_delegate.dart';
 
 class HomeAsfin extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -26,8 +30,12 @@ class _HomeAsfinState extends State<HomeAsfin> {
   List<DiaryEntry> _entries = [];
   bool _loading = true;
 
-  // 🏷 Тег-фільтр
-  String? _activeTag; // null = всі
+  // 🏷 фільтр
+  String? _activeTag;
+
+  // 🔍 пошук
+  String _query = "";
+  final TextEditingController _searchCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -43,7 +51,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
     });
   }
 
-  // 🔥 список вже з фільтрацією
+  // 🔥 фільтр + теги одночасно
   List<DiaryEntry> get _filteredEntries {
     if (_activeTag == null) return _entries;
     return _entries.where((e) => e.tags.contains(_activeTag)).toList();
@@ -89,7 +97,6 @@ class _HomeAsfinState extends State<HomeAsfin> {
       context,
       MaterialPageRoute(builder: (_) => const EntryLumin()),
     );
-
     if (saved == true) await _loadChronicles();
   }
 
@@ -97,9 +104,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => SettingsCyra(
-          onChangeLanguage: widget.onChangeLanguage,
-        ),
+        builder: (_) => SettingsCyra(onChangeLanguage: widget.onChangeLanguage),
       ),
     );
     await _loadChronicles();
@@ -117,7 +122,18 @@ class _HomeAsfinState extends State<HomeAsfin> {
         centerTitle: true,
         actions: [
 
-          // 🆕 📅 Календар кнопка (нічого не видалено)
+          // 🔎 ПОШУК ДОДАНИЙ (нічого не видалено)
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () {
+              showSearch(
+                context: context,
+                delegate: DiarySearchDelegate(_entries),
+              );
+            },
+          ),
+
+          // 📅 Календар
           IconButton(
             icon: const Icon(Icons.calendar_month),
             onPressed: () {
@@ -167,11 +183,10 @@ class _HomeAsfinState extends State<HomeAsfin> {
             _buildHeader(theme, isDark, t),
             const SizedBox(height: 16),
 
-            // 🏷 тег-фільтр
             _buildTagFilter(context),
             const SizedBox(height: 12),
 
-            // 🔥 фільтрований список
+            // Виводимо фільтрований список
             ..._filteredEntries.map((e) => _buildEntryCard(e, theme, t)),
           ],
         ),
@@ -179,7 +194,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
     );
   }
 
-  // HEADER
+  // ---------------- HEADER ----------------
   Widget _buildHeader(ThemeData theme, bool isDark, AppLocalizations t) {
     final text = _entries.isEmpty ? t.emptyList : t.luminRecords;
 
@@ -204,18 +219,15 @@ class _HomeAsfinState extends State<HomeAsfin> {
     );
   }
 
-  // ENTRY CARD з Mood 🔥
-  Widget _buildEntryCard(
-      DiaryEntry entry, ThemeData theme, AppLocalizations t) {
+  // ---------------- ENTRY CARD ----------------
+  Widget _buildEntryCard(DiaryEntry entry, ThemeData theme, AppLocalizations t) {
     final isDark = theme.brightness == Brightness.dark;
 
     return Card(
       color: isDark
           ? Colors.purple.shade900.withOpacity(0.3)
           : Colors.pink.shade50,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       margin: const EdgeInsets.symmetric(vertical: 8),
 
       child: InkWell(
@@ -248,8 +260,8 @@ class _HomeAsfinState extends State<HomeAsfin> {
                           fontWeight: FontWeight.bold,
                           color: isDark ? Colors.pink[100] : Colors.purple[800],
                         )),
-                    const SizedBox(height: 4),
 
+                    const SizedBox(height: 4),
                     Text(entry.body.isEmpty ? "..." : entry.body,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -272,13 +284,11 @@ class _HomeAsfinState extends State<HomeAsfin> {
                     Text("${t.createdAt}: ${entry.bornAtFormatted(context)}",
                         style: TextStyle(
                             fontSize: 11,
-                            color:
-                            isDark ? Colors.white54 : Colors.black54)),
+                            color: isDark ? Colors.white54 : Colors.black54)),
                     Text("${t.updatedAt}: ${entry.tunedAtFormatted(context)}",
                         style: TextStyle(
                             fontSize: 11,
-                            color:
-                            isDark ? Colors.white54 : Colors.black54)),
+                            color: isDark ? Colors.white54 : Colors.black54)),
                   ],
                 ),
               ),
