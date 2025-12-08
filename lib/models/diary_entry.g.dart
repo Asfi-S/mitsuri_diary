@@ -21,10 +21,11 @@ class DiaryEntryAdapter extends TypeAdapter<DiaryEntry> {
       chronicleText: fields[1] as String,
       bornAt: fields[2] as DateTime,
       tunedAt: fields[3] as DateTime,
-      tags: (fields[4] as List?)?.cast<String>() ?? [],
+      tags: (fields[4] as List?)?.cast<String>() ?? const [],
       mood: fields[5] as int? ?? 3,
-      isPinned: fields[6] as bool? ?? false,   // <-- Авто-фікс якщо null
+      isPinned: fields[6] as bool? ?? false,
     );
+
   }
 
   @override
