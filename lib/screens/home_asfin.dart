@@ -5,6 +5,8 @@ import '../data/asfin_memory.dart';
 import '../models/diary_entry.dart';
 import 'entry_lumin.dart';
 import 'settings_cyra.dart';
+// 🆕 календар
+import 'calendar_view.dart';
 
 class HomeAsfin extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -24,6 +26,9 @@ class _HomeAsfinState extends State<HomeAsfin> {
   List<DiaryEntry> _entries = [];
   bool _loading = true;
 
+  // 🏷 Тег-фільтр
+  String? _activeTag; // null = всі
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +41,47 @@ class _HomeAsfinState extends State<HomeAsfin> {
       _entries = list.reversed.toList();
       _loading = false;
     });
+  }
+
+  // 🔥 список вже з фільтрацією
+  List<DiaryEntry> get _filteredEntries {
+    if (_activeTag == null) return _entries;
+    return _entries.where((e) => e.tags.contains(_activeTag)).toList();
+  }
+
+  // 🏷 панель тегів
+  Widget _buildTagFilter(BuildContext context) {
+    final tags = <String>{};
+    for (var e in _entries) {
+      tags.addAll(e.tags);
+    }
+    final list = tags.toList();
+
+    if (list.isEmpty) return const SizedBox.shrink();
+
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.only(left: 24, right: 24, top: 12, bottom: 4),
+        children: [
+          ChoiceChip(
+            label: const Text("Усі"),
+            selected: _activeTag == null,
+            onSelected: (_) => setState(() => _activeTag = null),
+          ),
+          const SizedBox(width: 8),
+          ...list.map((tag) => Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text("#$tag"),
+              selected: _activeTag == tag,
+              onSelected: (_) => setState(() => _activeTag = tag),
+            ),
+          )),
+        ],
+      ),
+    );
   }
 
   Future<void> _openNewEntry() async {
@@ -70,6 +116,18 @@ class _HomeAsfinState extends State<HomeAsfin> {
         title: Text(t.homeTitle),
         centerTitle: true,
         actions: [
+
+          // 🆕 📅 Календар кнопка (нічого не видалено)
+          IconButton(
+            icon: const Icon(Icons.calendar_month),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CalendarView()),
+              );
+            },
+          ),
+
           IconButton(
             onPressed: _openSettings,
             icon: const Icon(Icons.settings_rounded),
@@ -103,12 +161,18 @@ class _HomeAsfinState extends State<HomeAsfin> {
         onRefresh: _loadChronicles,
         color: theme.colorScheme.primary,
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          padding: const EdgeInsets.only(bottom: 100),
           children: [
+            const SizedBox(height: 24),
             _buildHeader(theme, isDark, t),
             const SizedBox(height: 16),
-            ..._entries.map((e) => _buildEntryCard(e, theme, t)),
-            const SizedBox(height: 80),
+
+            // 🏷 тег-фільтр
+            _buildTagFilter(context),
+            const SizedBox(height: 12),
+
+            // 🔥 фільтрований список
+            ..._filteredEntries.map((e) => _buildEntryCard(e, theme, t)),
           ],
         ),
       ),
@@ -123,11 +187,8 @@ class _HomeAsfinState extends State<HomeAsfin> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.favorite_rounded,
-            size: 42,
-            color: theme.colorScheme.primary,
-          ),
+          Icon(Icons.favorite_rounded,
+              size: 42, color: theme.colorScheme.primary),
           const SizedBox(width: 12),
           Text(
             text,
@@ -143,7 +204,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
     );
   }
 
-  // ENTRY CARD
+  // ENTRY CARD з Mood 🔥
   Widget _buildEntryCard(
       DiaryEntry entry, ThemeData theme, AppLocalizations t) {
     final isDark = theme.brightness == Brightness.dark;
@@ -156,6 +217,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
         borderRadius: BorderRadius.circular(14),
       ),
       margin: const EdgeInsets.symmetric(vertical: 8),
+
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () async {
@@ -180,43 +242,43 @@ class _HomeAsfinState extends State<HomeAsfin> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      entry.title,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.pink[100] : Colors.purple[800],
-                      ),
-                    ),
-
+                    Text(entry.title,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.pink[100] : Colors.purple[800],
+                        )),
                     const SizedBox(height: 4),
 
+                    Text(entry.body.isEmpty ? "..." : entry.body,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.pink[50] : Colors.black87,
+                        )),
+
+                    const SizedBox(height: 6),
                     Text(
-                      entry.body.isEmpty ? "..." : entry.body,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      "Mood: ${['😢','🙁','😐','🙂','😊','🤩'][entry.mood]}",
                       style: TextStyle(
-                        fontSize: 14,
-                        color: isDark ? Colors.pink[50] : Colors.black87,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.pink[100] : Colors.purple,
                       ),
                     ),
 
                     const SizedBox(height: 8),
-
-                    Text(
-                      "${t.createdAt}: ${entry.bornAtFormatted(context)}",
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: isDark ? Colors.white54 : Colors.black54,
-                      ),
-                    ),
-                    Text(
-                      "${t.updatedAt}: ${entry.tunedAtFormatted(context)}",
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: isDark ? Colors.white54 : Colors.black54,
-                      ),
-                    ),
+                    Text("${t.createdAt}: ${entry.bornAtFormatted(context)}",
+                        style: TextStyle(
+                            fontSize: 11,
+                            color:
+                            isDark ? Colors.white54 : Colors.black54)),
+                    Text("${t.updatedAt}: ${entry.tunedAtFormatted(context)}",
+                        style: TextStyle(
+                            fontSize: 11,
+                            color:
+                            isDark ? Colors.white54 : Colors.black54)),
                   ],
                 ),
               ),
@@ -232,13 +294,11 @@ class _HomeAsfinState extends State<HomeAsfin> {
                       content: Text(t.clearAllWarning),
                       actions: [
                         TextButton(
-                          onPressed: () => Navigator.pop(context, false),
-                          child: Text(t.cancel),
-                        ),
+                            onPressed: () => Navigator.pop(context, false),
+                            child: Text(t.cancel)),
                         ElevatedButton(
-                          onPressed: () => Navigator.pop(context, true),
-                          child: Text(t.delete),
-                        ),
+                            onPressed: () => Navigator.pop(context, true),
+                            child: Text(t.delete)),
                       ],
                     ),
                   );

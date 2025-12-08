@@ -20,24 +20,31 @@ import 'theme/mitsuri_dark.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ⭐ 1. INIT SharedPreferences
-  await SettingsMemory.init();
-
-  // 🟣 2. Hive
+  // 🟣 1. Ініціалізація Hive
   await Hive.initFlutter();
 
+  // 🟣 2. Реєстрація адаптерів (важливо перед openBox)
   if (!Hive.isAdapterRegistered(1)) {
     Hive.registerAdapter(DiaryEntryAdapter());
   }
 
-  // 🔐 3. AES KEY
+  // 🟣 3. Відкриваємо Box
+  final diaryBox = await Hive.openBox('diary');
+
+  // 🟣 4. Очистка — тимчасово для міграції (потім можеш видалити)
+  await diaryBox.clear();
+
+  // ⭐ 5. INIT SharedPreferences
+  await SettingsMemory.init();
+
+  // 🔐 6. AES KEY
   final chest = CelestiumChest();
   final aesKey = await chest.getOrCreateCipherKey();
 
-  // 📦 4. LOCAL DB
+  // 📦 7. LOCAL DB  (AsfinMemory тепер має відкритий box!)
   await AsfinMemory.initWithKey(aesKey);
 
-  // 🚀 5. RUN APP
+  // 🚀 8. RUN APP
   runApp(const MitsuriDiary());
 }
 

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
-// ✅ ПРАВИЛЬНИЙ ІМПОРТ ЛОКАЛІЗАЦІЙ
+// локалізації
 import '../l10n/app_localizations.dart';
 
 import '../models/diary_entry.dart';
 import '../data/asfin_memory.dart';
 import '../utils/date_format.dart';
+
+// 🆕 додаємо
+import '../widgets/tag_selector.dart';
+import '../widgets/mood_picker.dart'; // <<< створимо нижче
 
 class EntryLumin extends StatefulWidget {
   final DiaryEntry? existing;
@@ -20,7 +24,19 @@ class _EntryLuminState extends State<EntryLumin> {
   final _form = GlobalKey<FormState>();
   final _titleCtrl = TextEditingController();
   final _textCtrl = TextEditingController();
+
   bool _saving = false;
+
+  // 🆕 теги
+  List<String> _selectedTags = [];
+
+  // 🆕 MOOD (0-5)
+  int _mood = 3; // default🙂
+
+  // 🏷 список доступних тегів (розширюй вільно)
+  final List<String> _allTags = const [
+    'life', 'study', 'work', 'idea', 'dream', 'love', 'personal', 'important'
+  ];
 
   @override
   void initState() {
@@ -31,8 +47,13 @@ class _EntryLuminState extends State<EntryLumin> {
       final parts = raw.split('\n');
 
       _titleCtrl.text = parts.isNotEmpty ? parts.first.trim() : "";
-      _textCtrl.text =
-      parts.length > 1 ? parts.sublist(1).join("\n").trim() : "";
+      _textCtrl.text = parts.length > 1 ? parts.sublist(1).join("\n").trim() : "";
+
+      // 🏷 відновлюємо теги
+      _selectedTags = List<String>.from(widget.existing!.tags);
+
+      // 🧠 mood
+      _mood = widget.existing!.mood;
     }
   }
 
@@ -62,11 +83,15 @@ class _EntryLuminState extends State<EntryLumin> {
           chronicleText: combined,
           bornAt: now,
           tunedAt: now,
+          tags: _selectedTags,
+          mood: _mood,
         );
       } else {
         entry = widget.existing!.copyWith(
           chronicleText: combined,
           tunedAt: now,
+          tags: _selectedTags,
+          mood: _mood,
         );
       }
 
@@ -84,23 +109,17 @@ class _EntryLuminState extends State<EntryLumin> {
     final isEditing = widget.existing != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? t.editEntry : t.newEntry),
-      ),
+      appBar: AppBar(title: Text(isEditing ? t.editEntry : t.newEntry)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             if (isEditing) ...[
-              Text(
-                "${t.createdAt}: ${AsfinDate.format(widget.existing!.bornAt)}",
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
-              ),
+              Text("${t.createdAt}: ${AsfinDate.format(widget.existing!.bornAt)}",
+                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
               if (widget.existing!.tunedAt != widget.existing!.bornAt)
-                Text(
-                  "${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
+                Text("${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
+                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
               const SizedBox(height: 10),
             ],
 
@@ -131,7 +150,36 @@ class _EntryLuminState extends State<EntryLumin> {
                       ),
                     ),
 
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
+
+                    // 🏷 Теги
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text("Tags", style: TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                    const SizedBox(height: 8),
+
+                    TagSelector(
+                      allTags: _allTags,
+                      selected: _selectedTags,
+                      onChanged: (tags) => setState(() => _selectedTags = tags),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // 🧠 МУД
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text("Mood", style: TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                    const SizedBox(height: 8),
+
+                    MoodPicker(
+                      mood: _mood,
+                      onChanged: (m)=> setState(()=> _mood = m),
+                    ),
+
+                    const SizedBox(height: 16),
 
                     SizedBox(
                       width: double.infinity,
