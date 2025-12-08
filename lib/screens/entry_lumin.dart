@@ -9,7 +9,7 @@ import '../utils/date_format.dart';
 
 // 🆕 додаємо
 import '../widgets/tag_selector.dart';
-import '../widgets/mood_picker.dart'; // <<< створимо нижче
+import '../widgets/mood_picker.dart';
 
 class EntryLumin extends StatefulWidget {
   final DiaryEntry? existing;
@@ -27,13 +27,16 @@ class _EntryLuminState extends State<EntryLumin> {
 
   bool _saving = false;
 
-  // 🆕 теги
+  // 🏷 Tags
   List<String> _selectedTags = [];
 
-  // 🆕 MOOD (0-5)
-  int _mood = 3; // default🙂
+  // 😃 Mood 0-5
+  int _mood = 3;
 
-  // 🏷 список доступних тегів (розширюй вільно)
+  // 📌 Pinned
+  bool _isPinned = false;
+
+  // дефолтні теги
   final List<String> _allTags = const [
     'life', 'study', 'work', 'idea', 'dream', 'love', 'personal', 'important'
   ];
@@ -49,11 +52,9 @@ class _EntryLuminState extends State<EntryLumin> {
       _titleCtrl.text = parts.isNotEmpty ? parts.first.trim() : "";
       _textCtrl.text = parts.length > 1 ? parts.sublist(1).join("\n").trim() : "";
 
-      // 🏷 відновлюємо теги
       _selectedTags = List<String>.from(widget.existing!.tags);
-
-      // 🧠 mood
       _mood = widget.existing!.mood;
+      _isPinned = widget.existing!.isPinned; // 🆕
     }
   }
 
@@ -62,6 +63,22 @@ class _EntryLuminState extends State<EntryLumin> {
     _titleCtrl.dispose();
     _textCtrl.dispose();
     super.dispose();
+  }
+
+  Future<bool> _confirmExit() async {
+    if (_textCtrl.text.trim().isEmpty && _titleCtrl.text.trim().isEmpty) return true;
+
+    return await showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Discard changes?"),
+        content: const Text("You have unsaved text."),
+        actions: [
+          TextButton(onPressed: ()=>Navigator.pop(context,false), child: const Text("Cancel")),
+          ElevatedButton(onPressed: ()=>Navigator.pop(context,true), child: const Text("Exit")),
+        ],
+      ),
+    ) ?? false;
   }
 
   Future<void> _save() async {
@@ -85,6 +102,7 @@ class _EntryLuminState extends State<EntryLumin> {
           tunedAt: now,
           tags: _selectedTags,
           mood: _mood,
+          isPinned: _isPinned,
         );
       } else {
         entry = widget.existing!.copyWith(
@@ -92,15 +110,28 @@ class _EntryLuminState extends State<EntryLumin> {
           tunedAt: now,
           tags: _selectedTags,
           mood: _mood,
+          isPinned: _isPinned,
         );
       }
 
       await AsfinMemory.save(entry);
 
-      if (mounted) Navigator.pop(context, true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Saved ✓")),
+      );
+
+      Navigator.pop(context, true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  void _insertDate() {
+    final timestamp = AsfinDate.format(DateTime.now());
+    final pos = _textCtrl.selection.baseOffset;
+    final newText = _textCtrl.text.replaceRange(pos, pos, "\n[$timestamp] ");
+    setState(() => _textCtrl.text = newText);
   }
 
   @override
@@ -108,92 +139,100 @@ class _EntryLuminState extends State<EntryLumin> {
     final t = AppLocalizations.of(context)!;
     final isEditing = widget.existing != null;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? t.editEntry : t.newEntry)),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            if (isEditing) ...[
-              Text("${t.createdAt}: ${AsfinDate.format(widget.existing!.bornAt)}",
-                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              if (widget.existing!.tunedAt != widget.existing!.bornAt)
-                Text("${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
-                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              const SizedBox(height: 10),
-            ],
-
-            Expanded(
-              child: Form(
-                key: _form,
-                child: Column(
-                  children: [
-                    TextFormField(
-                      controller: _titleCtrl,
-                      decoration: InputDecoration(labelText: t.createTitleHint),
-                      validator: (v) => (v == null || v.trim().isEmpty)
-                          ? t.titleRequired
-                          : null,
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    Expanded(
-                      child: TextFormField(
-                        controller: _textCtrl,
-                        decoration: InputDecoration(labelText: t.createContentHint),
-                        maxLines: null,
-                        expands: true,
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? t.contentRequired
-                            : null,
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // 🏷 Теги
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text("Tags", style: TextStyle(fontWeight: FontWeight.w600)),
-                    ),
-                    const SizedBox(height: 8),
-
-                    TagSelector(
-                      allTags: _allTags,
-                      selected: _selectedTags,
-                      onChanged: (tags) => setState(() => _selectedTags = tags),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // 🧠 МУД
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text("Mood", style: TextStyle(fontWeight: FontWeight.w600)),
-                    ),
-                    const SizedBox(height: 8),
-
-                    MoodPicker(
-                      mood: _mood,
-                      onChanged: (m)=> setState(()=> _mood = m),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: _saving ? null : _save,
-                        icon: const Icon(Icons.save_rounded),
-                        label: Text(_saving ? t.saving : t.saveEntry),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    return WillPopScope(
+      onWillPop: _confirmExit,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(isEditing ? t.editEntry : t.newEntry),
+          actions: [
+            IconButton(
+              icon: Icon(_isPinned ? Icons.push_pin : Icons.push_pin_outlined, color: Colors.amber),
+              onPressed: ()=>setState(()=>_isPinned = !_isPinned),
+            ),
+            IconButton(
+              icon: const Icon(Icons.event),
+              onPressed: _insertDate,
+            ),
+            IconButton(
+              icon: const Icon(Icons.save_alt_rounded),
+              onPressed: _save,
             ),
           ],
+        ),
+
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              if (isEditing) ...[
+                Text("${t.createdAt}: ${AsfinDate.format(widget.existing!.bornAt)}",
+                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                if (widget.existing!.tunedAt != widget.existing!.bornAt)
+                  Text("${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
+                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                const SizedBox(height: 10),
+              ],
+
+              Expanded(
+                child: Form(
+                  key: _form,
+                  child: Column(
+                    children: [
+
+                      TextFormField(
+                        controller: _titleCtrl,
+                        decoration: InputDecoration(labelText: t.createTitleHint),
+                        validator: (v) => v!.trim().isEmpty ? t.titleRequired : null,
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Expanded(
+                          child: TextFormField(
+                            controller: _textCtrl,
+                            maxLines: null,
+                            expands: true,
+                            decoration: InputDecoration(
+                              labelText: t.createContentHint,
+                              alignLabelWithHint: true,
+                            ),
+                            validator: (v) => v!.trim().isEmpty ? t.contentRequired : null,
+                          )),
+
+                      const SizedBox(height: 14),
+
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text("Tags", style: TextStyle(fontWeight: FontWeight.w600)),
+                      ),
+                      const SizedBox(height: 8),
+                      TagSelector(allTags: _allTags, selected: _selectedTags,
+                        onChanged: (v)=> setState(()=>_selectedTags = v),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text("Mood", style: TextStyle(fontWeight: FontWeight.w600)),
+                      ),
+                      const SizedBox(height: 8),
+                      MoodPicker(mood:_mood, onChanged:(m)=>setState(()=>_mood=m)),
+
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _saving ? null : _save,
+                          child: Text(_saving ? "Saving..." : t.saveEntry),
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

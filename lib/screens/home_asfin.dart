@@ -30,10 +30,9 @@ class _HomeAsfinState extends State<HomeAsfin> {
   List<DiaryEntry> _entries = [];
   bool _loading = true;
 
-  // 🏷 фільтр
   String? _activeTag;
 
-  // 🔍 пошук
+  // 🔍 search
   String _query = "";
   final TextEditingController _searchCtrl = TextEditingController();
 
@@ -46,32 +45,30 @@ class _HomeAsfinState extends State<HomeAsfin> {
   Future<void> _loadChronicles() async {
     final list = AsfinMemory.getAll();
     setState(() {
-      _entries = list.reversed.toList();
+      _entries = list.reversed.toList()
+        ..sort((a, b) =>
+            (b.isPinned ? 1 : 0).compareTo(a.isPinned ? 1 : 0)); // 📌 pinned first ✔ FIX
       _loading = false;
     });
   }
 
-  // 🔥 фільтр + теги одночасно
   List<DiaryEntry> get _filteredEntries {
     if (_activeTag == null) return _entries;
     return _entries.where((e) => e.tags.contains(_activeTag)).toList();
   }
 
-  // 🏷 панель тегів
   Widget _buildTagFilter(BuildContext context) {
     final tags = <String>{};
-    for (var e in _entries) {
-      tags.addAll(e.tags);
-    }
-    final list = tags.toList();
+    for (var e in _entries) tags.addAll(e.tags);
 
+    final list = tags.toList();
     if (list.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
       height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(left: 24, right: 24, top: 12, bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
         children: [
           ChoiceChip(
             label: const Text("Усі"),
@@ -97,7 +94,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
       context,
       MaterialPageRoute(builder: (_) => const EntryLumin()),
     );
-    if (saved == true) await _loadChronicles();
+    if (saved == true) _loadChronicles();
   }
 
   Future<void> _openSettings() async {
@@ -107,7 +104,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
         builder: (_) => SettingsCyra(onChangeLanguage: widget.onChangeLanguage),
       ),
     );
-    await _loadChronicles();
+    _loadChronicles();
   }
 
   @override
@@ -122,7 +119,6 @@ class _HomeAsfinState extends State<HomeAsfin> {
         centerTitle: true,
         actions: [
 
-          // 🔎 ПОШУК ДОДАНИЙ (нічого не видалено)
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () {
@@ -133,14 +129,11 @@ class _HomeAsfinState extends State<HomeAsfin> {
             },
           ),
 
-          // 📅 Календар
           IconButton(
             icon: const Icon(Icons.calendar_month),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const CalendarView()),
-              );
+              Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const CalendarView()));
             },
           ),
 
@@ -158,35 +151,26 @@ class _HomeAsfinState extends State<HomeAsfin> {
         ],
       ),
 
-      floatingActionButton: SizedBox(
-        width: 72,
-        height: 72,
-        child: FloatingActionButton(
-          onPressed: _openNewEntry,
-          backgroundColor: const Color(0xFFE91E63),
-          foregroundColor: Colors.white,
-          child: const Icon(Icons.add_rounded, size: 38),
-          shape: const CircleBorder(),
-          tooltip: t.newEntry,
-        ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openNewEntry,
+        backgroundColor: const Color(0xFFE91E63),
+        foregroundColor: Colors.white,
+        child: const Icon(Icons.add_rounded, size: 36),
+        shape: const CircleBorder(),
+        tooltip: t.newEntry,
       ),
 
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
         onRefresh: _loadChronicles,
-        color: theme.colorScheme.primary,
         child: ListView(
           padding: const EdgeInsets.only(bottom: 100),
           children: [
             const SizedBox(height: 24),
             _buildHeader(theme, isDark, t),
-            const SizedBox(height: 16),
-
             _buildTagFilter(context),
-            const SizedBox(height: 12),
-
-            // Виводимо фільтрований список
+            const SizedBox(height: 8),
             ..._filteredEntries.map((e) => _buildEntryCard(e, theme, t)),
           ],
         ),
@@ -194,41 +178,27 @@ class _HomeAsfinState extends State<HomeAsfin> {
     );
   }
 
-  // ---------------- HEADER ----------------
   Widget _buildHeader(ThemeData theme, bool isDark, AppLocalizations t) {
-    final text = _entries.isEmpty ? t.emptyList : t.luminRecords;
-
     return Center(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.favorite_rounded,
-              size: 42, color: theme.colorScheme.primary),
-          const SizedBox(width: 12),
-          Text(
-            text,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontSize: 23,
-              fontWeight: FontWeight.w600,
-              fontFamily: "MitsuriFont",
-              color: isDark ? Colors.pink[100] : const Color(0xFF7B1FA2),
-            ),
-          ),
-        ],
+      child: Text(
+        _entries.isEmpty ? t.emptyList : t.luminRecords,
+        style: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+          fontFamily: "MitsuriFont",
+          color: isDark ? Colors.pink[100] : const Color(0xFF7B1FA2),
+        ),
       ),
     );
   }
 
-  // ---------------- ENTRY CARD ----------------
   Widget _buildEntryCard(DiaryEntry entry, ThemeData theme, AppLocalizations t) {
     final isDark = theme.brightness == Brightness.dark;
 
     return Card(
-      color: isDark
-          ? Colors.purple.shade900.withOpacity(0.3)
-          : Colors.pink.shade50,
+      color: isDark ? Colors.purple.shade900.withOpacity(0.35) : Colors.pink.shade50,
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      margin: const EdgeInsets.symmetric(vertical: 8),
 
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -237,85 +207,74 @@ class _HomeAsfinState extends State<HomeAsfin> {
             context,
             MaterialPageRoute(builder: (_) => EntryLumin(existing: entry)),
           );
-          if (updated == true) await _loadChronicles();
+          if (updated == true) _loadChronicles();
         },
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.only(right: 10),
-                child: Icon(Icons.auto_awesome_rounded,
-                    color: Colors.pinkAccent),
+
+              IconButton(
+                icon: Icon(
+                  entry.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                  color: entry.isPinned ? Colors.amber : Colors.grey,
+                ),
+                onPressed: () async {
+                  final updated = entry.copyWith(isPinned: !entry.isPinned);
+                  await AsfinMemory.save(updated);
+                  _loadChronicles();
+                },
               ),
 
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+
                     Text(entry.title,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.pink[100] : Colors.purple[800],
+                          color: isDark ? Colors.pink[100] : Colors.purple[900],
                         )),
 
                     const SizedBox(height: 4),
                     Text(entry.body.isEmpty ? "..." : entry.body,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: isDark ? Colors.pink[50] : Colors.black87,
-                        )),
+                        style: TextStyle(color: isDark ? Colors.pink[50] : Colors.black87)),
 
                     const SizedBox(height: 6),
-                    Text(
-                      "Mood: ${['😢','🙁','😐','🙂','😊','🤩'][entry.mood]}",
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.pink[100] : Colors.purple,
-                      ),
-                    ),
+                    Text("Mood: ${['😢','🙁','😐','🙂','😊','🤩'][entry.mood]}",
+                        style: TextStyle(color: isDark ? Colors.pink[100] : Colors.purple)),
 
                     const SizedBox(height: 8),
                     Text("${t.createdAt}: ${entry.bornAtFormatted(context)}",
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: isDark ? Colors.white54 : Colors.black54)),
+                        style: TextStyle(fontSize: 11, color: Colors.grey)),
                     Text("${t.updatedAt}: ${entry.tunedAtFormatted(context)}",
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: isDark ? Colors.white54 : Colors.black54)),
+                        style: TextStyle(fontSize: 11, color: Colors.grey)),
                   ],
                 ),
               ),
 
               IconButton(
-                icon: const Icon(Icons.delete_forever_rounded,
-                    color: Colors.redAccent),
+                icon: const Icon(Icons.delete_forever_rounded, color: Colors.redAccent),
                 onPressed: () async {
                   final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (_) => AlertDialog(
-                      title: Text(t.clearAllTitle),
-                      content: Text(t.clearAllWarning),
-                      actions: [
-                        TextButton(
-                            onPressed: () => Navigator.pop(context, false),
-                            child: Text(t.cancel)),
-                        ElevatedButton(
-                            onPressed: () => Navigator.pop(context, true),
-                            child: Text(t.delete)),
-                      ],
-                    ),
-                  );
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: Text(t.clearAllTitle),
+                        content: Text(t.clearAllWarning),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+                          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
+                        ],
+                      ));
 
                   if (ok == true) {
                     await AsfinMemory.delete(entry.luminId);
-                    await _loadChronicles();
+                    _loadChronicles();
                   }
                 },
               ),

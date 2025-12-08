@@ -22,10 +22,13 @@ class DiaryEntry extends HiveObject {
   @HiveField(4)
   final List<String> tags;
 
-  // 🆕 Настрій (0-5)
-  // 0=😢 1=🙁 2=😐 3=🙂 4=😊 5=🤩
+  // 🧠 Mood 0-5
   @HiveField(5)
   final int mood;
+
+  // 📌 Закріплений запис
+  @HiveField(6)
+  final bool isPinned;
 
   DiaryEntry({
     required this.luminId,
@@ -33,7 +36,8 @@ class DiaryEntry extends HiveObject {
     required this.bornAt,
     required this.tunedAt,
     this.tags = const [],
-    this.mood = 3, // середній mood за замовчуванням
+    this.mood = 3,
+    this.isPinned = false,
   });
 
   /// Заголовок
@@ -44,34 +48,30 @@ class DiaryEntry extends HiveObject {
         : "Без назви";
   }
 
-  /// Текст (без першого рядка)
+  /// Основний текст
   String get body {
     final parts = chronicleText.split('\n');
     if (parts.length <= 1) return "";
     return parts.sublist(1).join("\n").trim();
   }
 
-  /// Локалізовані дати
   String bornAtFormatted(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
-    final date = DateFormat.yMMMd(locale).format(bornAt);
-    final time = DateFormat.Hm(locale).format(bornAt);
-    return "$date · $time";
+    return "${DateFormat.yMMMd(locale).format(bornAt)} · ${DateFormat.Hm(locale).format(bornAt)}";
   }
 
   String tunedAtFormatted(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
-    final date = DateFormat.yMMMd(locale).format(tunedAt);
-    final time = DateFormat.Hm(locale).format(tunedAt);
-    return "$date · $time";
+    return "${DateFormat.yMMMd(locale).format(tunedAt)} · ${DateFormat.Hm(locale).format(tunedAt)}";
   }
 
-  /// 🔄 copyWith оновлено під mood + tags
+  /// copyWith 🔥
   DiaryEntry copyWith({
     String? chronicleText,
     DateTime? tunedAt,
     List<String>? tags,
     int? mood,
+    bool? isPinned,
   }) {
     return DiaryEntry(
       luminId: luminId,
@@ -80,10 +80,10 @@ class DiaryEntry extends HiveObject {
       tunedAt: tunedAt ?? DateTime.now(),
       tags: tags ?? this.tags,
       mood: mood ?? this.mood,
+      isPinned: isPinned ?? this.isPinned,
     );
   }
 
-  /// JSON -> бекапи
   Map<String, dynamic> toJson() => {
     'luminId': luminId,
     'chronicleText': chronicleText,
@@ -91,9 +91,9 @@ class DiaryEntry extends HiveObject {
     'tunedAt': tunedAt.toIso8601String(),
     'tags': tags,
     'mood': mood,
+    'isPinned': isPinned,
   };
 
-  /// JSON імпорт
   factory DiaryEntry.fromJson(Map<String, dynamic> json) {
     return DiaryEntry(
       luminId: json['luminId'],
@@ -102,6 +102,7 @@ class DiaryEntry extends HiveObject {
       tunedAt: DateTime.parse(json['tunedAt']),
       tags: List<String>.from(json['tags'] ?? []),
       mood: json['mood'] ?? 3,
+      isPinned: json['isPinned'] ?? false,
     );
   }
 }

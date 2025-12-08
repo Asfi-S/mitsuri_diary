@@ -21,23 +21,16 @@ class DiaryEntryAdapter extends TypeAdapter<DiaryEntry> {
       chronicleText: fields[1] as String,
       bornAt: fields[2] as DateTime,
       tunedAt: fields[3] as DateTime,
-
-      // 🛠 якщо запис старий і tags = null → буде []
-      tags: (fields.length > 4 && fields[4] != null)
-          ? (fields[4] as List).cast<String>()
-          : <String>[],
-
-      // 🛠 якщо mood немає → default = 3
-      mood: (fields.length > 5 && fields[5] != null)
-          ? fields[5] as int
-          : 3,
+      tags: (fields[4] as List?)?.cast<String>() ?? [],
+      mood: fields[5] as int? ?? 3,
+      isPinned: fields[6] as bool? ?? false,   // <-- Авто-фікс якщо null
     );
   }
 
   @override
   void write(BinaryWriter writer, DiaryEntry obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.luminId)
       ..writeByte(1)
@@ -49,7 +42,9 @@ class DiaryEntryAdapter extends TypeAdapter<DiaryEntry> {
       ..writeByte(4)
       ..write(obj.tags)
       ..writeByte(5)
-      ..write(obj.mood);
+      ..write(obj.mood)
+      ..writeByte(6)
+      ..write(obj.isPinned);
   }
 
   @override
