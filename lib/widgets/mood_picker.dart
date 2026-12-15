@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import '../models/diary_entry.dart';
 
 class MoodPicker extends StatelessWidget {
   final int mood;
   final ValueChanged<int> onChanged;
 
-  MoodPicker({required this.mood, required this.onChanged});
+  const MoodPicker({super.key, required this.mood, required this.onChanged});
 
-  final emojis = const ['😢','🙁','😐','🙂','😊','🤩'];
+  static const emojis = moodEmojis;
 
   @override
   Widget build(BuildContext context) {
@@ -17,17 +18,17 @@ class MoodPicker extends StatelessWidget {
         return GestureDetector(
           onTap: ()=> onChanged(i),
           child: AnimatedContainer(
-            duration: Duration(milliseconds: 200),
-            padding: EdgeInsets.all(8),
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-                color: selected ? Colors.pinkAccent.withOpacity(.3) : Colors.transparent,
+                color: selected ? Colors.pinkAccent.withValues(alpha: .3) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: selected ? Colors.pinkAccent : Colors.grey,
                   width: selected ? 2 : 1,
                 )
             ),
-            child: Text(emojis[i], style: TextStyle(fontSize: 26)),
+            child: Text(emojis[i], style: const TextStyle(fontSize: 26)),
           ),
         );
       }),

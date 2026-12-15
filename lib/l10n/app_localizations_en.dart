@@ -193,4 +193,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wrongPin => 'Incorrect PIN';
+
+  @override
+  String get pinInvalid => 'PIN must be 4–6 digits';
+
+  @override
+  String pinLocked(int seconds) {
+    return 'Too many attempts. Try again in $seconds s';
+  }
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get pin => 'Pin';
+
+  @override
+  String get tags => 'Tags';
+
+  @override
+  String get mood => 'Mood';
+
+  @override
+  String get insertDate => 'Insert date';
+
+  @override
+  String get reminder => 'Reminder';
+
+  @override
+  String reminderAt(String date) {
+    return 'Reminder: $date';
+  }
+
+  @override
+  String get removeReminder => 'Remove reminder';
+
+  @override
+  String get reminderInPast => '⛔ This time has already passed';
+
+  @override
+  String get notificationsDenied => 'Notifications are disabled — the reminder won\'t appear';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardBody => 'You have unsaved text.';
+
+  @override
+  String get exit => 'Exit';
+
+  @override
+  String get calendarTitle => 'Entries calendar';
+
+  @override
+  String get pickDay => 'Pick a day 📅';
+
+  @override
+  String get saveBackupDialog => 'Save Mitsuri Diary backup';
+
+  @override
+  String get repeatPassword => 'Repeat password';
+
+  @override
+  String get passwordsDontMatch => 'Passwords don\'t match';
+
+  @override
+  String get wrongBackupPassword => 'Wrong password';
+
+  @override
+  String get badBackupFile => 'The file is damaged or isn\'t a Mitsuri backup';
+
+  @override
+  String get storageRecovered => 'Couldn\'t open the diary database. The old file was kept — restore your entries from a backup.';
+
+  @override
+  String get startupError => 'Couldn\'t start Mitsuri Diary';
 }

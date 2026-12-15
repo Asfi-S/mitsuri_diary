@@ -74,5 +74,32 @@
   "pinTitle": "输入PIN",
   "pinLabel": "PIN码",
   "pinButton": "解锁",
-  "wrongPin": "PIN不正确"
+  "wrongPin": "PIN不正确",
+  "pinInvalid": "PIN 必须为 4–6 位数字",
+  "pinLocked": "尝试次数过多，请在 {seconds} 秒后重试",
+
+  "all": "全部",
+  "pin": "置顶",
+  "tags": "标签",
+  "mood": "心情",
+  "insertDate": "插入日期",
+  "reminder": "提醒",
+  "reminderAt": "提醒：{date}",
+  "removeReminder": "移除提醒",
+  "reminderInPast": "⛔ 该时间已过",
+  "notificationsDenied": "通知已关闭，提醒不会显示",
+  "discardTitle": "放弃更改？",
+  "discardBody": "你有未保存的内容。",
+  "exit": "退出",
+  "calendarTitle": "日记日历",
+  "pickDay": "选择一天 📅",
+
+  "saveBackupDialog": "保存 Mitsuri Diary 备份",
+  "repeatPassword": "再次输入密码",
+  "passwordsDontMatch": "两次密码不一致",
+  "wrongBackupPassword": "密码错误",
+  "badBackupFile": "文件已损坏或不是 Mitsuri 备份",
+
+  "storageRecovered": "无法打开日记数据库。旧文件已保留，请从备份恢复。",
+  "startupError": "无法启动 Mitsuri Diary"
 }

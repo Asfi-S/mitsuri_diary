@@ -11,7 +11,10 @@ import '../data/asfin_memory.dart';
 
 class MitsuriBackup {
   /// Створює ZIP-бекап (всередині backup.mitsu з зашифрованими даними).
-  static Future<String?> createBackup(String password) async {
+  static Future<String?> createBackup(
+    String password, {
+    String dialogTitle = "Save Mitsuri Diary backup",
+  }) async {
     // 1 — беремо всі записи з пам’яті
     final entries = AsfinMemory.getAll();
     final jsonStr = jsonEncode(entries.map((e) => e.toJson()).toList());
@@ -39,8 +42,8 @@ class MitsuriBackup {
 
     // 4 — FilePicker сам ЗБЕРІГАЄ файл (на Android/iOS обов'язково передаємо bytes!)
     final savePath = await FilePicker.platform.saveFile(
-      dialogTitle: "Зберегти бекап Mitsuri Diary",
-      fileName: "MitsuriDiaryBackup.zip",
+      dialogTitle: dialogTitle,
+      fileName: "MitsuriDiaryBackup_${_today()}.zip",
       type: FileType.custom,
       allowedExtensions: ['zip', 'mitsu'],
       bytes: fileBytes, // 🔑 ОСНОВНЕ: без цього Android кидає твою помилку
@@ -52,5 +55,11 @@ class MitsuriBackup {
     // На десктопі saveFile повертає шлях уже збереженого файлу,
     // на мобілці — URI/шлях, але файл вже точно записаний.
     return savePath;
+  }
+
+  static String _today() {
+    final d = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return "${d.year}-${two(d.month)}-${two(d.day)}";
   }
 }

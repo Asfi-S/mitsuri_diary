@@ -22,9 +22,14 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    // ========= Java 8+ + Desugaring (для локальних нотіфікацій) 🔥 =========
     compileOptions {
+        // тут залишаємо 11 як було
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+
+        // 🟣 ОБОВ'ЯЗКОВО для flutter_local_notifications
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -32,7 +37,6 @@ android {
     }
 
     defaultConfig {
-
         // 🔥 ВАЖЛИВО: applicationId мусить бути УНІКАЛЬНОЮ
         applicationId = "ua.asfinia.mitsuri"
 
@@ -62,4 +66,12 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// =================================================
+// 🔥 ДЛЯ LOCAL NOTIFICATIONS (ОБОВ'ЯЗКОВО)
+// =================================================
+dependencies {
+    // для розгортання Java 8 функцій
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
 }

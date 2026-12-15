@@ -74,5 +74,32 @@
   "pinTitle": "PIN入力",
   "pinLabel": "PINコード",
   "pinButton": "解除",
-  "wrongPin": "PINが正しくありません"
+  "wrongPin": "PINが正しくありません",
+  "pinInvalid": "PINは4〜6桁の数字にしてください",
+  "pinLocked": "試行回数が多すぎます。{seconds}秒後に再試行してください",
+
+  "all": "すべて",
+  "pin": "ピン留め",
+  "tags": "タグ",
+  "mood": "気分",
+  "insertDate": "日付を挿入",
+  "reminder": "リマインダー",
+  "reminderAt": "リマインダー: {date}",
+  "removeReminder": "リマインダーを削除",
+  "reminderInPast": "⛔ この時刻はすでに過ぎています",
+  "notificationsDenied": "通知がオフのため、リマインダーは表示されません",
+  "discardTitle": "変更を破棄しますか？",
+  "discardBody": "保存されていないテキストがあります。",
+  "exit": "終了",
+  "calendarTitle": "日記カレンダー",
+  "pickDay": "日付を選んでね 📅",
+
+  "saveBackupDialog": "Mitsuri Diary のバックアップを保存",
+  "repeatPassword": "パスワードを再入力",
+  "passwordsDontMatch": "パスワードが一致しません",
+  "wrongBackupPassword": "パスワードが違います",
+  "badBackupFile": "ファイルが破損しているか、Mitsuriのバックアップではありません",
+
+  "storageRecovered": "日記データベースを開けませんでした。古いファイルは保管されています。バックアップから復元してください。",
+  "startupError": "Mitsuri Diary を起動できませんでした"
 }

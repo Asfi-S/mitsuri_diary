@@ -21,17 +21,19 @@ class DiaryEntryAdapter extends TypeAdapter<DiaryEntry> {
       chronicleText: fields[1] as String,
       bornAt: fields[2] as DateTime,
       tunedAt: fields[3] as DateTime,
-      tags: (fields[4] as List?)?.cast<String>() ?? const [],
+      tags: (fields[4] as List?)?.cast<String>() ?? [],
       mood: fields[5] as int? ?? 3,
       isPinned: fields[6] as bool? ?? false,
+      remindAt: fields.length > 7 && fields[7] != null
+          ? fields[7] as DateTime
+          : null,
     );
-
   }
 
   @override
   void write(BinaryWriter writer, DiaryEntry obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.luminId)
       ..writeByte(1)
@@ -45,7 +47,9 @@ class DiaryEntryAdapter extends TypeAdapter<DiaryEntry> {
       ..writeByte(5)
       ..write(obj.mood)
       ..writeByte(6)
-      ..write(obj.isPinned);
+      ..write(obj.isPinned)
+      ..writeByte(7)
+      ..write(obj.remindAt);
   }
 
   @override

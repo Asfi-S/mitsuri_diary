@@ -1,0 +1,159 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+import '../models/diary_entry.dart';
+
+final FlutterLocalNotificationsPlugin notifications = FlutterLocalNotificationsPlugin();
+
+const _channelId = 'reminders';
+const _channelName = 'Diary Reminders';
+
+const _details = NotificationDetails(
+  android: AndroidNotificationDetails(
+    _channelId,
+    _channelName,
+    channelDescription: 'Нагадування у Mitsuri Diary',
+    importance: Importance.max,
+    priority: Priority.high,
+  ),
+  iOS: DarwinNotificationDetails(),
+);
+
+/// Ініціалізація часового поясу та плагіна сповіщень.
+/// Дозвіл тут НЕ запитується — лише коли користувач ставить нагадування.
+Future<void> initNotifications() async {
+  // 🌍 Системний часовий пояс (а не захардкожений Kyiv)
+  tz_data.initializeTimeZones();
+  try {
+    final info = await FlutterTimezone.getLocalTimezone();
+    tz.setLocalLocation(tz.getLocation(info.identifier));
+  } catch (e) {
+    debugPrint("⚠ Timezone detection failed ($e), using Europe/Kyiv");
+    tz.setLocalLocation(tz.getLocation('Europe/Kyiv'));
+  }
+
+  // 🔔 Плагін (Android + iOS)
+  const initSettings = InitializationSettings(
+    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+    iOS: DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    ),
+  );
+  await notifications.initialize(initSettings);
+
+  await notifications
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          _channelId,
+          _channelName,
+          description: 'Нагадування Mitsuri Diary',
+          importance: Importance.max,
+        ),
+      );
+}
+
+/// Запитує дозвіл на сповіщення (Android 13+ / iOS). Повертає true, якщо дозволено.
+/// Якщо дозвіл уже надано або відхилено назавжди — діалог не показується.
+Future<bool> ensureNotificationPermission() async {
+  try {
+    final android = notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) {
+      return await android.requestNotificationsPermission() ?? true;
+    }
+    final ios = notifications.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
+    if (ios != null) {
+      return await ios.requestPermissions(alert: true, badge: true, sound: true) ?? false;
+    }
+  } catch (e) {
+    debugPrint("⚠ Notification permission request failed: $e");
+  }
+  return true;
+}
+
+/// Стабільний ID нагадування для запису (FNV-1a 32-bit від luminId).
+/// Однаковий між запусками, тож нагадування можна оновити або скасувати.
+int reminderIdFor(String luminId) {
+  var hash = 0x811c9dc5;
+  for (final unit in luminId.codeUnits) {
+    hash ^= unit;
+    hash = (hash * 0x01000193) & 0xFFFFFFFF;
+  }
+  return hash & 0x7FFFFFFF;
+}
+
+/// Ставить (або перевстановлює) нагадування для запису.
+/// Старе нагадування цього запису завжди скасовується спочатку.
+/// Ніколи не кидає винятків — помилка нагадування не повинна ламати збереження.
+Future<void> scheduleReminder(DiaryEntry entry) async {
+  try {
+    final id = reminderIdFor(entry.luminId);
+    await notifications.cancel(id);
+
+    if (entry.remindAt == null) return;
+
+    final date = tz.TZDateTime.from(entry.remindAt!, tz.local);
+    if (!date.isAfter(tz.TZDateTime.now(tz.local))) {
+      debugPrint("⛔ Reminder time already passed.");
+      return;
+    }
+
+    final android = notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    final canExact = await android?.canScheduleExactNotifications() ?? true;
+
+    Future<void> schedule(AndroidScheduleMode mode) => notifications.zonedSchedule(
+          id,
+          entry.title.isEmpty ? "🔔 Нагадування" : entry.title,
+          entry.body.isEmpty ? "Відкрий Mitsuri Diary 💖" : entry.body,
+          date,
+          _details,
+          payload: entry.luminId,
+          androidScheduleMode: mode,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+        );
+
+    try {
+      await schedule(canExact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle);
+    } catch (e) {
+      // Android 14+: точні будильники можуть бути заборонені — fallback на неточні
+      debugPrint("⚠ Exact reminder failed ($e), falling back to inexact");
+      await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+    }
+
+    debugPrint("📌 Reminder scheduled for $date (exact: $canExact)");
+  } catch (e) {
+    debugPrint("❌ Failed to schedule reminder: $e");
+  }
+}
+
+/// Скасовує нагадування запису.
+Future<void> cancelReminder(String luminId) async {
+  try {
+    await notifications.cancel(reminderIdFor(luminId));
+  } catch (e) {
+    debugPrint("❌ Failed to cancel reminder: $e");
+  }
+}
+
+/// Скасовує всі нагадування й ставить заново ті, що ще в майбутньому
+/// (після відновлення бекапу або очищення бази).
+Future<void> rescheduleAll(Iterable<DiaryEntry> entries) async {
+  try {
+    await notifications.cancelAll();
+  } catch (e) {
+    debugPrint("❌ Failed to cancel reminders: $e");
+  }
+  for (final e in entries) {
+    if (e.remindAt != null) await scheduleReminder(e);
+  }
+}

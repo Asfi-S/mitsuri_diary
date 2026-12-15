@@ -3,13 +3,17 @@ import '../data/asfin_memory.dart';
 import '../models/diary_entry.dart';
 
 class MoodStats extends StatelessWidget {
+  const MoodStats({super.key});
+
   @override
   Widget build(BuildContext context) {
     final List<DiaryEntry> list = AsfinMemory.getAll();
     final counts = List.filled(6, 0);
-    for(var e in list) counts[e.mood]++;
+    for (final e in list) {
+      counts[e.mood.clamp(0, 5)]++;
+    }
 
-    final emojis = ['😢','🙁','😐','🙂','😊','🤩'];
+    const emojis = moodEmojis;
 
     return Scaffold(
       appBar: AppBar(title: Text("Mood Stats")),

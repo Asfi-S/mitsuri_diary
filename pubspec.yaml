@@ -2,7 +2,7 @@ name: mitsuri_diary
 description: "💖 Mitsuri Diary — особистий зашифрований щоденник Асфінії"
 publish_to: "none"
 
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -20,32 +20,28 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   flutter_secure_storage: ^9.2.2
-  encrypt: ^5.0.1
   cryptography: ^2.7.0
 
   # 📦 ZIP архівація
   archive: ^3.4.10
 
-  # 📁 SAF та файловий доступ
-  saf: ^1.0.4
+  # 📁 Файловий доступ
   file_picker: ^8.0.0
   path_provider: ^2.1.4
-  file_saver: ^0.2.8         # ⬅ вже є
-
-  # 🔑 Permissions
-  permission_handler: ^12.0.1
 
   # 🎨 UI та графіка
   cupertino_icons: ^1.0.8
-  iconsax: ^0.0.8
-  animations: ^2.0.11
-  lottie: ^3.1.2
 
   # 🕓 Форматування дат
   intl: ^0.20.2
 
   # 📅 Календар МІЦУРІ 🔥
-  table_calendar: ^3.0.9   # ⬅⬅⬅ ДОДАНО
+  table_calendar: ^3.0.9
+
+  # 🔔 SPAM & Notification Scheduling
+  flutter_local_notifications: ^17.0.0
+  flutter_timezone: ^5.1.1
+  timezone: ^0.9.4
 
 dev_dependencies:
   flutter_test:
@@ -107,7 +103,7 @@ flutter_launcher_icons:
 # ------------------------------------------
 flutter_native_splash:
   color: "#FCE4EC"
-  image: assets/icon/mitsuri_icon.png"
+  image: assets/icon/mitsuri_icon.png
   android: true
   ios: true
   android_gravity: center
