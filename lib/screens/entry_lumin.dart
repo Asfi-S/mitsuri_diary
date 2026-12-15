@@ -11,6 +11,9 @@ import '../utils/date_format.dart';
 import '../widgets/tag_selector.dart';
 import '../widgets/mood_picker.dart';
 
+// 🆕 🔔 інтеграція нагадувань
+import '../services/notification_service.dart';
+
 class EntryLumin extends StatefulWidget {
   final DiaryEntry? existing;
 
@@ -27,18 +30,20 @@ class _EntryLuminState extends State<EntryLumin> {
 
   bool _saving = false;
 
-  // 🏷 Tags
+  // Tags
   List<String> _selectedTags = [];
 
-  // 😃 Mood 0-5
+  // Mood
   int _mood = 3;
 
-  // 📌 Pinned
+  // Pin
   bool _isPinned = false;
 
-  // дефолтні теги
+  // 🆕 Нагадування
+  DateTime? _remindAt;
+
   final List<String> _allTags = const [
-    'life', 'study', 'work', 'idea', 'dream', 'love', 'personal', 'important'
+    'life','study','work','idea','dream','love','personal','important'
   ];
 
   @override
@@ -54,9 +59,28 @@ class _EntryLuminState extends State<EntryLumin> {
 
       _selectedTags = List<String>.from(widget.existing!.tags);
       _mood = widget.existing!.mood;
-      _isPinned = widget.existing!.isPinned; // 🆕
+      _isPinned = widget.existing!.isPinned;
+
+      if (widget.existing!.remindAt != null) {
+        _remindAt = widget.existing!.remindAt;
+      }
     }
+
+    _initialSnapshot = _snapshot();
   }
+
+  /// Знімок стану форми — щоб питати «скасувати зміни?» лише коли вони є.
+  late final String _initialSnapshot;
+  String _snapshot() => [
+        _titleCtrl.text.trim(),
+        _textCtrl.text.trim(),
+        (List<String>.from(_selectedTags)..sort()).join(','),
+        _mood,
+        _isPinned,
+        _remindAt?.toIso8601String(),
+      ].join('\u0001');
+
+  bool get _isDirty => _snapshot() != _initialSnapshot;
 
   @override
   void dispose() {
@@ -66,22 +90,25 @@ class _EntryLuminState extends State<EntryLumin> {
   }
 
   Future<bool> _confirmExit() async {
-    if (_textCtrl.text.trim().isEmpty && _titleCtrl.text.trim().isEmpty) return true;
+    if (!_isDirty) return true;
+    final t = AppLocalizations.of(context)!;
 
-    return await showDialog(
+    return await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Discard changes?"),
-        content: const Text("You have unsaved text."),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(t.discardTitle),
+        content: Text(t.discardBody),
         actions: [
-          TextButton(onPressed: ()=>Navigator.pop(context,false), child: const Text("Cancel")),
-          ElevatedButton(onPressed: ()=>Navigator.pop(context,true), child: const Text("Exit")),
+          TextButton(onPressed: ()=>Navigator.pop(dialogContext,false), child: Text(t.cancel)),
+          ElevatedButton(onPressed: ()=>Navigator.pop(dialogContext,true), child: Text(t.exit)),
         ],
       ),
     ) ?? false;
   }
 
+  // SAVE
   Future<void> _save() async {
+    if (_saving) return; // захист від подвійного тапу
     if (!_form.currentState!.validate()) return;
 
     setState(() => _saving = true);
@@ -103,6 +130,7 @@ class _EntryLuminState extends State<EntryLumin> {
           tags: _selectedTags,
           mood: _mood,
           isPinned: _isPinned,
+          remindAt: _remindAt,
         );
       } else {
         entry = widget.existing!.copyWith(
@@ -111,14 +139,20 @@ class _EntryLuminState extends State<EntryLumin> {
           tags: _selectedTags,
           mood: _mood,
           isPinned: _isPinned,
+          remindAt: _remindAt,
+          clearRemind: _remindAt == null,
         );
       }
 
+      // 💾 Спершу зберігаємо запис — помилка нагадування не повинна його губити
       await AsfinMemory.save(entry);
+
+      // 🔔 Перевстановлюємо нагадування (стара версія скасовується, null = прибрати)
+      await scheduleReminder(entry);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Saved ✓")),
+        SnackBar(content: Text("${AppLocalizations.of(context)!.entrySaved} ✓")),
       );
 
       Navigator.pop(context, true);
@@ -128,10 +162,60 @@ class _EntryLuminState extends State<EntryLumin> {
   }
 
   void _insertDate() {
-    final timestamp = AsfinDate.format(DateTime.now());
-    final pos = _textCtrl.selection.baseOffset;
-    final newText = _textCtrl.text.replaceRange(pos, pos, "\n[$timestamp] ");
-    setState(() => _textCtrl.text = newText);
+    final ts = AsfinDate.format(DateTime.now());
+    final insert = "\n[$ts] ";
+    final text = _textCtrl.text;
+    final sel = _textCtrl.selection;
+
+    // Якщо курсора в полі немає (selection = -1) — вставляємо в кінець
+    final start = sel.isValid ? sel.start : text.length;
+    final end = sel.isValid ? sel.end : text.length;
+
+    _textCtrl.value = TextEditingValue(
+      text: text.replaceRange(start, end, insert),
+      selection: TextSelection.collapsed(offset: start + insert.length),
+    );
+  }
+
+  Future<void> _pickReminder() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final initial = (_remindAt != null && _remindAt!.isAfter(now)) ? _remindAt! : now;
+
+    final date = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: today,
+      lastDate: DateTime(now.year + 10),
+    );
+
+    if (date == null || !mounted) return;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+
+    // Скасували вибір часу — скасовуємо весь вибір (а не ставимо 00:00)
+    if (time == null || !mounted) return;
+
+    final picked = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+
+    final t = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (!picked.isAfter(DateTime.now())) {
+      messenger.showSnackBar(SnackBar(content: Text(t.reminderInPast)));
+      return;
+    }
+
+    setState(() => _remindAt = picked);
+
+    // Дозвіл питаємо саме тут — у момент, коли зрозуміло, навіщо він
+    final allowed = await ensureNotificationPermission();
+    if (!allowed) {
+      messenger.showSnackBar(SnackBar(content: Text(t.notificationsDenied)));
+    }
   }
 
   @override
@@ -139,99 +223,158 @@ class _EntryLuminState extends State<EntryLumin> {
     final t = AppLocalizations.of(context)!;
     final isEditing = widget.existing != null;
 
-    return WillPopScope(
-      onWillPop: _confirmExit,
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return; // програмний pop після збереження
+        final navigator = Navigator.of(context);
+        if (await _confirmExit()) navigator.pop();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: Text(isEditing ? t.editEntry : t.newEntry),
           actions: [
+
+            if (isEditing)
+              IconButton(
+                icon: Icon(
+                  _isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                  color: Colors.amber,
+                ),
+                tooltip: t.pin,
+                // лише перемикаємо — зберігається разом із записом, текст не губиться
+                onPressed: () => setState(() => _isPinned = !_isPinned),
+              ),
+
             IconButton(
-              icon: Icon(_isPinned ? Icons.push_pin : Icons.push_pin_outlined, color: Colors.amber),
-              onPressed: ()=>setState(()=>_isPinned = !_isPinned),
+              icon: const Icon(Icons.calendar_month),
+              tooltip: t.reminder,
+              onPressed: _pickReminder,
             ),
+
             IconButton(
               icon: const Icon(Icons.event),
+              tooltip: t.insertDate,
               onPressed: _insertDate,
             ),
+
             IconButton(
               icon: const Icon(Icons.save_alt_rounded),
-              onPressed: _save,
+              tooltip: t.saveEntry,
+              onPressed: _saving ? null : _save,
             ),
           ],
         ),
 
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              if (isEditing) ...[
-                Text("${t.createdAt}: ${AsfinDate.format(widget.existing!.bornAt)}",
-                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                if (widget.existing!.tunedAt != widget.existing!.bornAt)
-                  Text("${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
-                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                const SizedBox(height: 10),
-              ],
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
 
-              Expanded(
-                child: Form(
-                  key: _form,
-                  child: Column(
-                    children: [
+                        if (isEditing) ...[
+                          Text("${t.createdAt}: ${AsfinDate.format(widget.existing!.bornAt)}",
+                              style: const TextStyle(fontSize:12,color:Colors.grey)),
+                          if (widget.existing!.tunedAt != widget.existing!.bornAt)
+                            Text("${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
+                                style: const TextStyle(fontSize:12,color:Colors.grey)),
+                          const SizedBox(height:10),
+                        ],
 
-                      TextFormField(
-                        controller: _titleCtrl,
-                        decoration: InputDecoration(labelText: t.createTitleHint),
-                        validator: (v) => v!.trim().isEmpty ? t.titleRequired : null,
-                      ),
+                        Form(
+                          key:_form,
+                          child: Column(
+                            children: [
 
-                      const SizedBox(height: 12),
+                              TextFormField(
+                                controller:_titleCtrl,
+                                decoration:InputDecoration(labelText:t.createTitleHint),
+                                validator:(v)=>v!.trim().isEmpty?t.titleRequired:null,
+                              ),
 
-                      Expanded(
-                          child: TextFormField(
-                            controller: _textCtrl,
-                            maxLines: null,
-                            expands: true,
-                            decoration: InputDecoration(
-                              labelText: t.createContentHint,
-                              alignLabelWithHint: true,
-                            ),
-                            validator: (v) => v!.trim().isEmpty ? t.contentRequired : null,
-                          )),
+                              const SizedBox(height:12),
 
-                      const SizedBox(height: 14),
+                              TextFormField(
+                                controller:_textCtrl,
+                                maxLines: null,
+                                minLines: 8,
+                                decoration:InputDecoration(
+                                  labelText:t.createContentHint,
+                                  alignLabelWithHint:true,
+                                ),
+                                validator:(v)=>v!.trim().isEmpty?t.contentRequired:null,
+                              ),
 
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text("Tags", style: TextStyle(fontWeight: FontWeight.w600)),
-                      ),
-                      const SizedBox(height: 8),
-                      TagSelector(allTags: _allTags, selected: _selectedTags,
-                        onChanged: (v)=> setState(()=>_selectedTags = v),
-                      ),
+                              const SizedBox(height:14),
 
-                      const SizedBox(height: 16),
+                              Align(
+                                  alignment:Alignment.centerLeft,
+                                  child:Text(t.tags,style:const TextStyle(fontWeight:FontWeight.w600))
+                              ),
+                              const SizedBox(height:8),
 
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text("Mood", style: TextStyle(fontWeight: FontWeight.w600)),
-                      ),
-                      const SizedBox(height: 8),
-                      MoodPicker(mood:_mood, onChanged:(m)=>setState(()=>_mood=m)),
+                              TagSelector(
+                                allTags:_allTags,
+                                selected:_selectedTags,
+                                onChanged:(v)=>setState(()=>_selectedTags=v),
+                              ),
 
-                      const SizedBox(height: 18),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: _saving ? null : _save,
-                          child: Text(_saving ? "Saving..." : t.saveEntry),
+                              const SizedBox(height:18),
+
+                              Align(
+                                  alignment:Alignment.centerLeft,
+                                  child:Text(t.mood,style:const TextStyle(fontWeight:FontWeight.w600))
+                              ),
+                              const SizedBox(height:8),
+
+                              MoodPicker(mood:_mood,onChanged:(m)=>setState(()=>_mood=m)),
+
+                              if (_remindAt != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top:10,bottom:4),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        "🔔 ${t.reminderAt(AsfinDate.format(_remindAt!))}",
+                                        style: const TextStyle(color:Colors.pinkAccent,fontSize:13),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(Icons.close, size: 16, color: Colors.pinkAccent),
+                                        tooltip: t.removeReminder,
+                                        visualDensity: VisualDensity.compact,
+                                        onPressed: () => setState(() => _remindAt = null),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                              const SizedBox(height:22),
+
+                              SizedBox(
+                                width:double.infinity,
+                                child:ElevatedButton(
+                                  onPressed:_saving?null:_save,
+                                  child:Text(_saving?t.saving:t.saveEntry),
+                                ),
+                              ),
+
+                              const SizedBox(height:30),
+                            ],
+                          ),
                         ),
-                      )
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),

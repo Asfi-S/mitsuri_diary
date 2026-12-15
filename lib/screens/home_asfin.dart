@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../l10n/app_localizations.dart';
 
 import '../data/asfin_memory.dart';
 import '../models/diary_entry.dart';
+import '../services/notification_service.dart';
 import 'entry_lumin.dart';
 import 'settings_cyra.dart';
 
@@ -27,52 +29,55 @@ class HomeAsfin extends StatefulWidget {
 }
 
 class _HomeAsfinState extends State<HomeAsfin> {
-  List<DiaryEntry> _entries = [];
-  bool _loading = true;
-
   String? _activeTag;
-
-  // 🔍 search
-  String _query = "";
-  final TextEditingController _searchCtrl = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _loadChronicles();
+    if (AsfinMemory.recoveredFromCorruption) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)!.storageRecovered),
+          duration: const Duration(seconds: 10),
+        ));
+      });
+    }
   }
 
-  Future<void> _loadChronicles() async {
-    final list = AsfinMemory.getAll();
-    setState(() {
-      _entries = list.reversed.toList()
-        ..sort((a, b) =>
-            (b.isPinned ? 1 : 0).compareTo(a.isPinned ? 1 : 0)); // 📌 pinned first ✔ FIX
-      _loading = false;
-    });
+  /// Порядок: закріплені → з майбутнім нагадуванням (найближчі першими) → новіші.
+  /// Нагадування, що вже минули, більше не тримають запис угорі.
+  List<DiaryEntry> _sorted(Iterable<DiaryEntry> values) {
+    final now = DateTime.now();
+    bool upcoming(DiaryEntry e) => e.remindAt != null && e.remindAt!.isAfter(now);
+
+    return values.toList()
+      ..sort((a, b) {
+        // 1) Pinned on top
+        if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
+
+        // 2) Upcoming reminders first, nearest first
+        final ua = upcoming(a), ub = upcoming(b);
+        if (ua != ub) return ua ? -1 : 1;
+        if (ua && ub) return a.remindAt!.compareTo(b.remindAt!);
+
+        // 3) Default: newest first
+        return b.bornAt.compareTo(a.bornAt);
+      });
   }
 
-  List<DiaryEntry> get _filteredEntries {
-    if (_activeTag == null) return _entries;
-    return _entries.where((e) => e.tags.contains(_activeTag)).toList();
-  }
-
-  Widget _buildTagFilter(BuildContext context) {
-    final tags = <String>{};
-    for (var e in _entries) tags.addAll(e.tags);
-
-    final list = tags.toList();
+  Widget _buildTagFilter(List<String> list, String? activeTag, AppLocalizations t) {
     if (list.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
       height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
         children: [
           ChoiceChip(
-            label: const Text("Усі"),
-            selected: _activeTag == null,
+            label: Text(t.all),
+            selected: activeTag == null,
             onSelected: (_) => setState(() => _activeTag = null),
           ),
           const SizedBox(width: 8),
@@ -80,31 +85,30 @@ class _HomeAsfinState extends State<HomeAsfin> {
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
               label: Text("#$tag"),
-              selected: _activeTag == tag,
+              selected: activeTag == tag,
               onSelected: (_) => setState(() => _activeTag = tag),
             ),
-          )),
+          ))
         ],
       ),
     );
   }
 
-  Future<void> _openNewEntry() async {
-    final saved = await Navigator.push(
+  // Список оновлюється сам через box.listenable() — ручні перезавантаження не потрібні
+  void _openNewEntry() {
+    Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const EntryLumin()),
     );
-    if (saved == true) _loadChronicles();
   }
 
-  Future<void> _openSettings() async {
-    await Navigator.push(
+  void _openSettings() {
+    Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => SettingsCyra(onChangeLanguage: widget.onChangeLanguage),
       ),
     );
-    _loadChronicles();
   }
 
   @override
@@ -124,7 +128,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
             onPressed: () {
               showSearch(
                 context: context,
-                delegate: DiarySearchDelegate(_entries),
+                delegate: DiarySearchDelegate(),
               );
             },
           ),
@@ -132,8 +136,10 @@ class _HomeAsfinState extends State<HomeAsfin> {
           IconButton(
             icon: const Icon(Icons.calendar_month),
             onPressed: () {
-              Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const CalendarView()));
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CalendarView()),
+              );
             },
           ),
 
@@ -155,33 +161,53 @@ class _HomeAsfinState extends State<HomeAsfin> {
         onPressed: _openNewEntry,
         backgroundColor: const Color(0xFFE91E63),
         foregroundColor: Colors.white,
-        child: const Icon(Icons.add_rounded, size: 36),
         shape: const CircleBorder(),
         tooltip: t.newEntry,
+        child: const Icon(Icons.add_rounded, size: 36),
       ),
 
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-        onRefresh: _loadChronicles,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 100),
-          children: [
-            const SizedBox(height: 24),
-            _buildHeader(theme, isDark, t),
-            _buildTagFilter(context),
-            const SizedBox(height: 8),
-            ..._filteredEntries.map((e) => _buildEntryCard(e, theme, t)),
-          ],
-        ),
+      body: ValueListenableBuilder<Box<DiaryEntry>>(
+        valueListenable: AsfinMemory.notesBox!.listenable(),
+        builder: (context, box, _) {
+          final entries = _sorted(box.values);
+
+          final tags = <String>{for (final e in entries) ...e.tags}.toList();
+          // Якщо активний тег зник (запис видалено) — показуємо всі
+          final activeTag = tags.contains(_activeTag) ? _activeTag : null;
+          final filtered = activeTag == null
+              ? entries
+              : entries.where((e) => e.tags.contains(activeTag)).toList();
+
+          const headerCount = 4;
+          return RefreshIndicator(
+            onRefresh: () async => setState(() {}),
+            child: ListView.builder(
+              padding: const EdgeInsets.only(bottom: 100),
+              itemCount: headerCount + filtered.length,
+              itemBuilder: (context, i) {
+                switch (i) {
+                  case 0:
+                    return const SizedBox(height: 24);
+                  case 1:
+                    return _buildHeader(entries.isEmpty, isDark, t);
+                  case 2:
+                    return _buildTagFilter(tags, activeTag, t);
+                  case 3:
+                    return const SizedBox(height: 8);
+                }
+                return _buildEntryCard(filtered[i - headerCount], theme, t);
+              },
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildHeader(ThemeData theme, bool isDark, AppLocalizations t) {
+  Widget _buildHeader(bool isEmpty, bool isDark, AppLocalizations t) {
     return Center(
       child: Text(
-        _entries.isEmpty ? t.emptyList : t.luminRecords,
+        isEmpty ? t.emptyList : t.luminRecords,
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w600,
@@ -196,19 +222,16 @@ class _HomeAsfinState extends State<HomeAsfin> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Card(
-      color: isDark ? Colors.purple.shade900.withOpacity(0.35) : Colors.pink.shade50,
+      color: isDark ? Colors.purple.shade900.withValues(alpha: 0.35) : Colors.pink.shade50,
       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
 
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () async {
-          final updated = await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => EntryLumin(existing: entry)),
-          );
-          if (updated == true) _loadChronicles();
-        },
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => EntryLumin(existing: entry)),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -220,11 +243,8 @@ class _HomeAsfinState extends State<HomeAsfin> {
                   entry.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
                   color: entry.isPinned ? Colors.amber : Colors.grey,
                 ),
-                onPressed: () async {
-                  final updated = entry.copyWith(isPinned: !entry.isPinned);
-                  await AsfinMemory.save(updated);
-                  _loadChronicles();
-                },
+                tooltip: t.pin,
+                onPressed: () => AsfinMemory.save(entry.copyWith(isPinned: !entry.isPinned)),
               ),
 
               Expanded(
@@ -232,12 +252,20 @@ class _HomeAsfinState extends State<HomeAsfin> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
 
-                    Text(entry.title,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.pink[100] : Colors.purple[900],
-                        )),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(entry.title,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.pink[100] : Colors.purple[900],
+                              )),
+                        ),
+                        if (entry.remindAt != null)
+                          const Icon(Icons.alarm, size: 16, color: Colors.pinkAccent),
+                      ],
+                    ),
 
                     const SizedBox(height: 4),
                     Text(entry.body.isEmpty ? "..." : entry.body,
@@ -246,14 +274,29 @@ class _HomeAsfinState extends State<HomeAsfin> {
                         style: TextStyle(color: isDark ? Colors.pink[50] : Colors.black87)),
 
                     const SizedBox(height: 6),
-                    Text("Mood: ${['😢','🙁','😐','🙂','😊','🤩'][entry.mood]}",
+                    Text("${t.mood}: ${moodEmoji(entry.mood)}",
                         style: TextStyle(color: isDark ? Colors.pink[100] : Colors.purple)),
 
                     const SizedBox(height: 8),
                     Text("${t.createdAt}: ${entry.bornAtFormatted(context)}",
-                        style: TextStyle(fontSize: 11, color: Colors.grey)),
+                        style: const TextStyle(fontSize: 11, color: Colors.grey)),
                     Text("${t.updatedAt}: ${entry.tunedAtFormatted(context)}",
-                        style: TextStyle(fontSize: 11, color: Colors.grey)),
+                        style: const TextStyle(fontSize: 11, color: Colors.grey)),
+
+                    if (entry.remindAt != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.alarm, size: 14, color: Colors.pinkAccent),
+                            const SizedBox(width: 4),
+                            Text(
+                              t.reminderAt(entry.remindAtFormatted(context)),
+                              style: const TextStyle(fontSize: 11, color: Colors.pinkAccent),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -262,19 +305,20 @@ class _HomeAsfinState extends State<HomeAsfin> {
                 icon: const Icon(Icons.delete_forever_rounded, color: Colors.redAccent),
                 onPressed: () async {
                   final ok = await showDialog<bool>(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: Text(t.clearAllTitle),
-                        content: Text(t.clearAllWarning),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-                          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
-                        ],
-                      ));
+                    context: context,
+                    builder: (_) => AlertDialog(
+                      title: Text(t.clearAllTitle),
+                      content: Text(t.clearAllWarning),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+                        ElevatedButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
+                      ],
+                    ),
+                  );
 
                   if (ok == true) {
                     await AsfinMemory.delete(entry.luminId);
-                    _loadChronicles();
+                    await cancelReminder(entry.luminId);
                   }
                 },
               ),

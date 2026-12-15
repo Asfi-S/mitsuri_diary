@@ -193,4 +193,80 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get wrongPin => 'PIN不正确';
+
+  @override
+  String get pinInvalid => 'PIN 必须为 4–6 位数字';
+
+  @override
+  String pinLocked(int seconds) {
+    return '尝试次数过多，请在 $seconds 秒后重试';
+  }
+
+  @override
+  String get all => '全部';
+
+  @override
+  String get pin => '置顶';
+
+  @override
+  String get tags => '标签';
+
+  @override
+  String get mood => '心情';
+
+  @override
+  String get insertDate => '插入日期';
+
+  @override
+  String get reminder => '提醒';
+
+  @override
+  String reminderAt(String date) {
+    return '提醒：$date';
+  }
+
+  @override
+  String get removeReminder => '移除提醒';
+
+  @override
+  String get reminderInPast => '⛔ 该时间已过';
+
+  @override
+  String get notificationsDenied => '通知已关闭，提醒不会显示';
+
+  @override
+  String get discardTitle => '放弃更改？';
+
+  @override
+  String get discardBody => '你有未保存的内容。';
+
+  @override
+  String get exit => '退出';
+
+  @override
+  String get calendarTitle => '日记日历';
+
+  @override
+  String get pickDay => '选择一天 📅';
+
+  @override
+  String get saveBackupDialog => '保存 Mitsuri Diary 备份';
+
+  @override
+  String get repeatPassword => '再次输入密码';
+
+  @override
+  String get passwordsDontMatch => '两次密码不一致';
+
+  @override
+  String get wrongBackupPassword => '密码错误';
+
+  @override
+  String get badBackupFile => '文件已损坏或不是 Mitsuri 备份';
+
+  @override
+  String get storageRecovered => '无法打开日记数据库。旧文件已保留，请从备份恢复。';
+
+  @override
+  String get startupError => '无法启动 Mitsuri Diary';
 }

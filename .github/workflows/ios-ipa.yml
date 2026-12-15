@@ -1,0 +1,94 @@
+# Збірка непідписаного .ipa для iOS.
+#
+# Запуск:
+#   • вручну — вкладка Actions → "iOS IPA" → Run workflow (коли файл уже є в master);
+#   • автоматично — на кожен pull request у master;
+#   • автоматично — при пуші тегу v* (наприклад v1.0.3): .ipa ще й додається до GitHub Release.
+#
+# Результат — непідписаний .ipa (артефакт "MitsuriDiary-ios"). Встановити його можна
+# через Sideloadly / AltStore (вони підписують своїм Apple ID). Для TestFlight / App Store
+# потрібен платний Apple Developer акаунт і сертифікати в секретах репозиторію.
+
+name: iOS IPA
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [master]
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # щоб прикріпити .ipa до релізу при пуші тегу
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.35.6'
+
+jobs:
+  # Тести на дешевому Linux-раннері — щоб не палити macOS-хвилини на зламаний код
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze lib --no-fatal-infos
+      - run: flutter test
+
+  build-ios:
+    needs: test
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: ios/Pods
+          key: pods-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      - run: flutter pub get
+
+      - name: Build iOS (no codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package .ipa
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | tr '+' '_')
+          IPA="MitsuriDiary-${VERSION}-unsigned.ipa"
+          rm -rf build/ipa && mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          (cd build/ipa && zip -qry "../$IPA" Payload)
+          echo "IPA=build/$IPA" >> "$GITHUB_ENV"
+          ls -lh "build/$IPA"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MitsuriDiary-ios
+          path: ${{ env.IPA }}
+          retention-days: 30
+
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.IPA }}

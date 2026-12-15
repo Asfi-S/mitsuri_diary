@@ -73,6 +73,33 @@
   "pinLabel": "PIN-код",
   "pinButton": "Увійти",
   "wrongPin": "Невірний PIN",
+  "pinInvalid": "PIN має містити 4–6 цифр",
+  "pinLocked": "Забагато спроб. Спробуй через {seconds} с",
+
+  "all": "Усі",
+  "pin": "Закріпити",
+  "tags": "Теги",
+  "mood": "Настрій",
+  "insertDate": "Вставити дату",
+  "reminder": "Нагадування",
+  "reminderAt": "Нагадування: {date}",
+  "removeReminder": "Прибрати нагадування",
+  "reminderInPast": "⛔ Цей час уже минув",
+  "notificationsDenied": "Сповіщення вимкнені — нагадування не з'явиться",
+  "discardTitle": "Скасувати зміни?",
+  "discardBody": "У тебе є незбережений текст.",
+  "exit": "Вийти",
+  "calendarTitle": "Календар записів",
+  "pickDay": "Вибери день 📅",
+
+  "saveBackupDialog": "Зберегти бекап Mitsuri Diary",
+  "repeatPassword": "Повтори пароль",
+  "passwordsDontMatch": "Паролі не збігаються",
+  "wrongBackupPassword": "Невірний пароль",
+  "badBackupFile": "Файл пошкоджений або це не бекап Mitsuri",
+
+  "storageRecovered": "Не вдалося відкрити базу щоденника. Старий файл збережено — віднови записи з бекапу.",
+  "startupError": "Не вдалося запустити Mitsuri Diary",
 
   "@appName": {
     "description": "Назва застосунку, відображається вгорі"

@@ -7,6 +7,7 @@ import '../data/mitsuri_backup.dart';
 import '../data/mitsuri_restore.dart';
 import '../data/asfin_memory.dart';
 import '../services/celestium_chest.dart';
+import '../services/notification_service.dart';
 
 import 'about_mitsuri.dart';
 
@@ -24,7 +25,7 @@ class SettingsCyra extends StatefulWidget {
 
 class _SettingsCyraState extends State<SettingsCyra> {
   bool _processing = false;
-  String? _currentPin;
+  bool _hasPin = false;
 
   @override
   void initState() {
@@ -33,8 +34,8 @@ class _SettingsCyraState extends State<SettingsCyra> {
   }
 
   Future<void> _loadPin() async {
-    _currentPin = await CelestiumChest().loadPin();
-    if (mounted) setState(() {});
+    final has = await CelestiumChest().hasPin();
+    if (mounted) setState(() => _hasPin = has);
   }
 
   // ---------------------------------------------------------------------------
@@ -44,11 +45,10 @@ class _SettingsCyraState extends State<SettingsCyra> {
   Future<void> _createBackup() async {
     final t = AppLocalizations.of(context)!;
 
-    final ctrl = TextEditingController();
     final password = await _askPassword(
       title: t.backupPasswordTitle,
       hint: t.enterPassword,
-      controller: ctrl,
+      confirm: true, // помилка в паролі = бекап, який неможливо відкрити
     );
 
     if (password == null || password.isEmpty) return;
@@ -56,7 +56,10 @@ class _SettingsCyraState extends State<SettingsCyra> {
     setState(() => _processing = true);
 
     try {
-      final savedPath = await MitsuriBackup.createBackup(password);
+      final savedPath = await MitsuriBackup.createBackup(
+        password,
+        dialogTitle: t.saveBackupDialog,
+      );
 
       if (savedPath != null && savedPath.isNotEmpty) {
         // універсальний спосіб дістати імʼя файлу (і для Windows, і для Android)
@@ -68,7 +71,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
     } catch (e) {
       _toast("${t.backupError}: $e");
     } finally {
-      setState(() => _processing = false);
+      if (mounted) setState(() => _processing = false);
     }
   }
 
@@ -82,11 +85,9 @@ class _SettingsCyraState extends State<SettingsCyra> {
     final rawBytes = await MitsuriRestore.pickBackupFile();
     if (rawBytes == null) return;
 
-    final ctrl = TextEditingController();
     final password = await _askPassword(
       title: t.backupPasswordTitle,
       hint: t.enterPassword,
-      controller: ctrl,
     );
 
     if (password == null || password.isEmpty) return;
@@ -96,10 +97,14 @@ class _SettingsCyraState extends State<SettingsCyra> {
     try {
       await MitsuriRestore.importBackupBytes(rawBytes, password);
       _toast(t.backupRestored);
+    } on RestoreException catch (e) {
+      _toast(e.error == RestoreError.wrongPassword
+          ? "${t.importError}: ${t.wrongBackupPassword}"
+          : "${t.importError}: ${t.badBackupFile}");
     } catch (e) {
       _toast("${t.importError}: $e");
     } finally {
-      setState(() => _processing = false);
+      if (mounted) setState(() => _processing = false);
     }
   }
 
@@ -110,14 +115,20 @@ class _SettingsCyraState extends State<SettingsCyra> {
   Future<void> _setPin() async {
     final t = AppLocalizations.of(context)!;
 
-    final ctrl = TextEditingController();
     final pin = await _askPassword(
       title: t.setPinTitle,
       hint: t.enterPin,
-      controller: ctrl,
+      numeric: true,
+      confirm: true,
     );
 
     if (pin == null || pin.isEmpty) return;
+
+    // Екран блокування має цифрову клавіатуру — інший PIN там не ввести
+    if (!RegExp(r'^\d{4,6}$').hasMatch(pin)) {
+      _toast(t.pinInvalid);
+      return;
+    }
 
     await CelestiumChest().savePin(pin);
     _toast(t.pinSaved);
@@ -184,6 +195,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
     if (ok == true) {
       await AsfinMemory.notesBox?.clear();
+      await rescheduleAll(const []); // скасувати всі нагадування
       _toast(t.allNotesDeleted);
     }
   }
@@ -192,35 +204,74 @@ class _SettingsCyraState extends State<SettingsCyra> {
   // PASSWORD DIALOG
   // ---------------------------------------------------------------------------
 
+  /// Діалог пароля/PIN. При [confirm] просить ввести двічі й повертає
+  /// null (з повідомленням), якщо значення не збігаються.
   Future<String?> _askPassword({
     required String title,
     required String hint,
-    required TextEditingController controller,
-  }) {
+    bool confirm = false,
+    bool numeric = false,
+  }) async {
     final t = AppLocalizations.of(context)!;
+    final ctrl = TextEditingController();
+    final repeatCtrl = TextEditingController();
 
-    return showDialog<String>(
+    final result = await showDialog<String>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(title),
-        content: TextField(
-          controller: controller,
-          obscureText: true,
-          decoration: InputDecoration(hintText: hint),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: ctrl,
+              obscureText: true,
+              autofocus: true,
+              keyboardType: numeric ? TextInputType.number : null,
+              maxLength: numeric ? 6 : null,
+              decoration: InputDecoration(hintText: hint),
+            ),
+            if (confirm)
+              TextField(
+                controller: repeatCtrl,
+                obscureText: true,
+                keyboardType: numeric ? TextInputType.number : null,
+                maxLength: numeric ? 6 : null,
+                decoration: InputDecoration(hintText: t.repeatPassword),
+              ),
+          ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(t.cancel),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            onPressed: () {
+              if (confirm && ctrl.text.trim() != repeatCtrl.text.trim()) {
+                Navigator.pop(dialogContext, _mismatch);
+              } else {
+                Navigator.pop(dialogContext, ctrl.text.trim());
+              }
+            },
             child: Text(t.ok),
           ),
         ],
       ),
     );
+
+    ctrl.dispose();
+    repeatCtrl.dispose();
+
+    if (identical(result, _mismatch)) {
+      _toast(t.passwordsDontMatch);
+      return null;
+    }
+    return result;
   }
+
+  // sentinel: compared via identical(), so typed text never matches it
+  static const _mismatch = '<mismatch>';
 
   // ---------------------------------------------------------------------------
   // TOAST
@@ -279,10 +330,10 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   icon: Icons.lock_rounded,
                   color: Colors.blueAccent,
                   title: t.setOrChangePin,
-                  subtitle: "${t.current}: ${_currentPin == null ? t.none : t.enabled}",
+                  subtitle: "${t.current}: ${_hasPin ? t.enabled : t.none}",
                   onTap: _setPin,
                 ),
-                if (_currentPin != null)
+                if (_hasPin)
                   _buildItem(
                     icon: Icons.lock_open_rounded,
                     color: Colors.orange,

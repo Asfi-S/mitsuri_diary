@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import '../data/asfin_memory.dart';
 import '../models/diary_entry.dart';
 import '../screens/entry_lumin.dart';
 
-class DiarySearchDelegate extends SearchDelegate {
-
-  final List<DiaryEntry> entries;
-
-  DiarySearchDelegate(this.entries);
+/// Пошук по тексту й тегах. Читає записи напряму з бази й слухає зміни,
+/// тож результати актуальні навіть після редагування запису з пошуку.
+class DiarySearchDelegate extends SearchDelegate<void> {
+  DiarySearchDelegate();
 
   @override
   List<Widget> buildActions(BuildContext context) => [
@@ -24,22 +25,30 @@ class DiarySearchDelegate extends SearchDelegate {
 
   @override
   Widget buildResults(BuildContext context) {
-    final result = entries.where(
-          (e) => e.chronicleText.toLowerCase().contains(query.toLowerCase()) ||
-          e.tags.any((t)=> t.toLowerCase().contains(query.toLowerCase())),
-    ).toList();
+    return ValueListenableBuilder<Box<DiaryEntry>>(
+      valueListenable: AsfinMemory.notesBox!.listenable(),
+      builder: (context, box, _) {
+        final q = query.toLowerCase();
+        final result = AsfinMemory.getAll().where(
+              (e) => e.chronicleText.toLowerCase().contains(q) ||
+              e.tags.any((t) => t.toLowerCase().contains(q)),
+        ).toList();
 
-    return ListView(
-      children: result.map((e) {
-        return ListTile(
-          title: Text(e.title),
-          subtitle: Text(e.body,maxLines: 2,overflow: TextOverflow.ellipsis),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_)=> EntryLumin(existing: e)),
-          ),
+        return ListView.builder(
+          itemCount: result.length,
+          itemBuilder: (context, i) {
+            final e = result[i];
+            return ListTile(
+              title: Text(e.title),
+              subtitle: Text(e.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => EntryLumin(existing: e)),
+              ),
+            );
+          },
         );
-      }).toList(),
+      },
     );
   }
 

@@ -193,4 +193,80 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get wrongPin => 'Невірний PIN';
+
+  @override
+  String get pinInvalid => 'PIN має містити 4–6 цифр';
+
+  @override
+  String pinLocked(int seconds) {
+    return 'Забагато спроб. Спробуй через $seconds с';
+  }
+
+  @override
+  String get all => 'Усі';
+
+  @override
+  String get pin => 'Закріпити';
+
+  @override
+  String get tags => 'Теги';
+
+  @override
+  String get mood => 'Настрій';
+
+  @override
+  String get insertDate => 'Вставити дату';
+
+  @override
+  String get reminder => 'Нагадування';
+
+  @override
+  String reminderAt(String date) {
+    return 'Нагадування: $date';
+  }
+
+  @override
+  String get removeReminder => 'Прибрати нагадування';
+
+  @override
+  String get reminderInPast => '⛔ Цей час уже минув';
+
+  @override
+  String get notificationsDenied => 'Сповіщення вимкнені — нагадування не з\'явиться';
+
+  @override
+  String get discardTitle => 'Скасувати зміни?';
+
+  @override
+  String get discardBody => 'У тебе є незбережений текст.';
+
+  @override
+  String get exit => 'Вийти';
+
+  @override
+  String get calendarTitle => 'Календар записів';
+
+  @override
+  String get pickDay => 'Вибери день 📅';
+
+  @override
+  String get saveBackupDialog => 'Зберегти бекап Mitsuri Diary';
+
+  @override
+  String get repeatPassword => 'Повтори пароль';
+
+  @override
+  String get passwordsDontMatch => 'Паролі не збігаються';
+
+  @override
+  String get wrongBackupPassword => 'Невірний пароль';
+
+  @override
+  String get badBackupFile => 'Файл пошкоджений або це не бекап Mitsuri';
+
+  @override
+  String get storageRecovered => 'Не вдалося відкрити базу щоденника. Старий файл збережено — віднови записи з бекапу.';
+
+  @override
+  String get startupError => 'Не вдалося запустити Mitsuri Diary';
 }

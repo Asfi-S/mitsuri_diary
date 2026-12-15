@@ -73,8 +73,41 @@
   "pinLabel": "PIN code",
   "pinButton": "Unlock",
   "wrongPin": "Incorrect PIN",
+  "pinInvalid": "PIN must be 4–6 digits",
+  "pinLocked": "Too many attempts. Try again in {seconds} s",
+
+  "all": "All",
+  "pin": "Pin",
+  "tags": "Tags",
+  "mood": "Mood",
+  "insertDate": "Insert date",
+  "reminder": "Reminder",
+  "reminderAt": "Reminder: {date}",
+  "removeReminder": "Remove reminder",
+  "reminderInPast": "⛔ This time has already passed",
+  "notificationsDenied": "Notifications are disabled — the reminder won't appear",
+  "discardTitle": "Discard changes?",
+  "discardBody": "You have unsaved text.",
+  "exit": "Exit",
+  "calendarTitle": "Entries calendar",
+  "pickDay": "Pick a day 📅",
+
+  "saveBackupDialog": "Save Mitsuri Diary backup",
+  "repeatPassword": "Repeat password",
+  "passwordsDontMatch": "Passwords don't match",
+  "wrongBackupPassword": "Wrong password",
+  "badBackupFile": "The file is damaged or isn't a Mitsuri backup",
+
+  "storageRecovered": "Couldn't open the diary database. The old file was kept — restore your entries from a backup.",
+  "startupError": "Couldn't start Mitsuri Diary",
 
   "@appName": {
     "description": "Application name displayed on the top bar"
+  },
+  "@pinLocked": {
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+  "@reminderAt": {
+    "placeholders": { "date": { "type": "String" } }
   }
 }
