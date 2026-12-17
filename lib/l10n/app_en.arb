@@ -109,5 +109,71 @@
   },
   "@reminderAt": {
     "placeholders": { "date": { "type": "String" } }
+  },
+
+  "tagNameHint": "Tag name",
+  "newTag": "New tag",
+  "renameTag": "Rename tag",
+  "mergeTagsQuestion": "Tag #{to} already exists. Merge #{from} into it?",
+  "deleteTagQuestion": "Delete tag #{tag}? It will be removed from {count} entries. The entries themselves stay.",
+  "manageTags": "Tags",
+  "manageTagsHint": "Add, rename or delete tags",
+  "noTags": "No tags yet",
+  "entriesCount": "Entries: {count}",
+  "moodStats": "Mood stats",
+  "noEntriesForPeriod": "No entries for this period",
+  "moodTrend": "Mood over time",
+  "moodDistribution": "How often",
+  "moodByTag": "Mood by tag",
+  "periodWeek": "Week",
+  "periodMonth": "Month",
+  "periodYear": "Year",
+  "periodAll": "All",
+  "entriesLabel": "entries",
+  "averageMood": "average mood",
+  "streakDays": "days in a row",
+  "biometricReason": "Unlock Mitsuri Diary",
+  "useBiometrics": "Use fingerprint / Face ID",
+  "biometricUnlock": "Unlock with biometrics",
+  "biometricUnlockHint": "Fingerprint or Face ID instead of the PIN",
+  "dailyReminder": "Daily reminder",
+  "dailyReminderAt": "Every day at {time}",
+  "dailyReminderHint": "A nudge to write about your day",
+  "dailyReminderTime": "Reminder time",
+  "dailyReminderNotifTitle": "💖 How was your day?",
+  "dailyReminderNotifBody": "Take a minute to write it down in Mitsuri Diary",
+  "@mergeTagsQuestion": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteTagQuestion": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@entriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@dailyReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

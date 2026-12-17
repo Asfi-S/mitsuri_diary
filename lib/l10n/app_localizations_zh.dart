@@ -269,4 +269,105 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startupError => '无法启动 Mitsuri Diary';
+
+  @override
+  String get tagNameHint => '标签名称';
+
+  @override
+  String get newTag => '新标签';
+
+  @override
+  String get renameTag => '重命名标签';
+
+  @override
+  String mergeTagsQuestion(String from, String to) {
+    return '标签 #$to 已存在。要把 #$from 合并进去吗？';
+  }
+
+  @override
+  String deleteTagQuestion(String tag, int count) {
+    return '删除标签 #$tag？它将从 $count 条日记中移除，日记本身会保留。';
+  }
+
+  @override
+  String get manageTags => '标签';
+
+  @override
+  String get manageTagsHint => '添加、重命名或删除标签';
+
+  @override
+  String get noTags => '还没有标签';
+
+  @override
+  String entriesCount(int count) {
+    return '日记：$count';
+  }
+
+  @override
+  String get moodStats => '心情统计';
+
+  @override
+  String get noEntriesForPeriod => '该时间段没有日记';
+
+  @override
+  String get moodTrend => '心情变化';
+
+  @override
+  String get moodDistribution => '出现频率';
+
+  @override
+  String get moodByTag => '各标签的心情';
+
+  @override
+  String get periodWeek => '周';
+
+  @override
+  String get periodMonth => '月';
+
+  @override
+  String get periodYear => '年';
+
+  @override
+  String get periodAll => '全部';
+
+  @override
+  String get entriesLabel => '条日记';
+
+  @override
+  String get averageMood => '平均心情';
+
+  @override
+  String get streakDays => '连续天数';
+
+  @override
+  String get biometricReason => '解锁 Mitsuri Diary';
+
+  @override
+  String get useBiometrics => '使用指纹 / 面容 ID';
+
+  @override
+  String get biometricUnlock => '生物识别解锁';
+
+  @override
+  String get biometricUnlockHint => '用指纹或面容 ID 代替 PIN';
+
+  @override
+  String get dailyReminder => '每日提醒';
+
+  @override
+  String dailyReminderAt(String time) {
+    return '每天 $time';
+  }
+
+  @override
+  String get dailyReminderHint => '提醒你记录今天';
+
+  @override
+  String get dailyReminderTime => '提醒时间';
+
+  @override
+  String get dailyReminderNotifTitle => '💖 今天过得怎么样？';
+
+  @override
+  String get dailyReminderNotifBody => '花一分钟记在 Mitsuri Diary 里吧';
 }

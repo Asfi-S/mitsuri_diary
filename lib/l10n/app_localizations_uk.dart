@@ -269,4 +269,105 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get startupError => 'Не вдалося запустити Mitsuri Diary';
+
+  @override
+  String get tagNameHint => 'Назва тегу';
+
+  @override
+  String get newTag => 'Новий тег';
+
+  @override
+  String get renameTag => 'Перейменувати тег';
+
+  @override
+  String mergeTagsQuestion(String from, String to) {
+    return 'Тег #$to вже існує. Об\'єднати з ним #$from?';
+  }
+
+  @override
+  String deleteTagQuestion(String tag, int count) {
+    return 'Видалити тег #$tag? Його буде прибрано із записів: $count. Самі записи залишаться.';
+  }
+
+  @override
+  String get manageTags => 'Теги';
+
+  @override
+  String get manageTagsHint => 'Додати, перейменувати чи видалити теги';
+
+  @override
+  String get noTags => 'Тегів поки немає';
+
+  @override
+  String entriesCount(int count) {
+    return 'Записів: $count';
+  }
+
+  @override
+  String get moodStats => 'Статистика настрою';
+
+  @override
+  String get noEntriesForPeriod => 'За цей період записів немає';
+
+  @override
+  String get moodTrend => 'Настрій у часі';
+
+  @override
+  String get moodDistribution => 'Як часто';
+
+  @override
+  String get moodByTag => 'Настрій за тегами';
+
+  @override
+  String get periodWeek => 'Тиждень';
+
+  @override
+  String get periodMonth => 'Місяць';
+
+  @override
+  String get periodYear => 'Рік';
+
+  @override
+  String get periodAll => 'Усе';
+
+  @override
+  String get entriesLabel => 'записів';
+
+  @override
+  String get averageMood => 'середній настрій';
+
+  @override
+  String get streakDays => 'днів поспіль';
+
+  @override
+  String get biometricReason => 'Розблокувати Mitsuri Diary';
+
+  @override
+  String get useBiometrics => 'Увійти за відбитком / Face ID';
+
+  @override
+  String get biometricUnlock => 'Вхід за біометрією';
+
+  @override
+  String get biometricUnlockHint => 'Відбиток або Face ID замість PIN';
+
+  @override
+  String get dailyReminder => 'Щоденне нагадування';
+
+  @override
+  String dailyReminderAt(String time) {
+    return 'Щодня о $time';
+  }
+
+  @override
+  String get dailyReminderHint => 'Нагадає записати, як минув день';
+
+  @override
+  String get dailyReminderTime => 'Час нагадування';
+
+  @override
+  String get dailyReminderNotifTitle => '💖 Як минув твій день?';
+
+  @override
+  String get dailyReminderNotifBody => 'Знайди хвилинку записати це в Mitsuri Diary';
 }

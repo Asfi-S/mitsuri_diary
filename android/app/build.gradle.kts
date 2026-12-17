@@ -74,4 +74,7 @@ flutter {
 dependencies {
     // для розгортання Java 8 функцій
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
+
+    // local_auth (відбиток/Face ID): BiometricPrompt потребує AppCompat-теми на Android ≤ 8
+    implementation("androidx.appcompat:appcompat:1.7.0")
 }

@@ -4,6 +4,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import '../models/diary_entry.dart';
+import 'settings_memory.dart';
 
 final FlutterLocalNotificationsPlugin notifications = FlutterLocalNotificationsPlugin();
 
@@ -77,15 +78,57 @@ Future<bool> ensureNotificationPermission() async {
   return true;
 }
 
+/// Зарезервований ID щоденного нагадування «запиши день».
+const dailyReminderId = 0x7FFFFFFF;
+
 /// Стабільний ID нагадування для запису (FNV-1a 32-bit від luminId).
 /// Однаковий між запусками, тож нагадування можна оновити або скасувати.
+/// Ніколи не збігається з [dailyReminderId].
 int reminderIdFor(String luminId) {
   var hash = 0x811c9dc5;
   for (final unit in luminId.codeUnits) {
     hash ^= unit;
     hash = (hash * 0x01000193) & 0xFFFFFFFF;
   }
-  return hash & 0x7FFFFFFF;
+  final id = hash & 0x7FFFFFFF;
+  return id == dailyReminderId ? id - 1 : id;
+}
+
+/// Ставить сповіщення з fallback на неточний будильник (Android 14+ може
+/// забороняти точні). [repeatDaily] — повторювати щодня в той самий час.
+Future<void> _zoned(
+  int id,
+  String title,
+  String body,
+  tz.TZDateTime date, {
+  String? payload,
+  bool repeatDaily = false,
+}) async {
+  final android = notifications.resolvePlatformSpecificImplementation<
+      AndroidFlutterLocalNotificationsPlugin>();
+  final canExact = await android?.canScheduleExactNotifications() ?? true;
+
+  Future<void> schedule(AndroidScheduleMode mode) => notifications.zonedSchedule(
+        id,
+        title,
+        body,
+        date,
+        _details,
+        payload: payload,
+        androidScheduleMode: mode,
+        matchDateTimeComponents: repeatDaily ? DateTimeComponents.time : null,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+
+  try {
+    await schedule(canExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle);
+  } catch (e) {
+    debugPrint("⚠ Exact reminder failed ($e), falling back to inexact");
+    await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+  }
 }
 
 /// Ставить (або перевстановлює) нагадування для запису.
@@ -104,33 +147,15 @@ Future<void> scheduleReminder(DiaryEntry entry) async {
       return;
     }
 
-    final android = notifications.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    final canExact = await android?.canScheduleExactNotifications() ?? true;
+    await _zoned(
+      id,
+      entry.title.isEmpty ? "🔔 Нагадування" : entry.title,
+      entry.body.isEmpty ? "Відкрий Mitsuri Diary 💖" : entry.body,
+      date,
+      payload: entry.luminId,
+    );
 
-    Future<void> schedule(AndroidScheduleMode mode) => notifications.zonedSchedule(
-          id,
-          entry.title.isEmpty ? "🔔 Нагадування" : entry.title,
-          entry.body.isEmpty ? "Відкрий Mitsuri Diary 💖" : entry.body,
-          date,
-          _details,
-          payload: entry.luminId,
-          androidScheduleMode: mode,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-        );
-
-    try {
-      await schedule(canExact
-          ? AndroidScheduleMode.exactAllowWhileIdle
-          : AndroidScheduleMode.inexactAllowWhileIdle);
-    } catch (e) {
-      // Android 14+: точні будильники можуть бути заборонені — fallback на неточні
-      debugPrint("⚠ Exact reminder failed ($e), falling back to inexact");
-      await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
-    }
-
-    debugPrint("📌 Reminder scheduled for $date (exact: $canExact)");
+    debugPrint("📌 Reminder scheduled for $date");
   } catch (e) {
     debugPrint("❌ Failed to schedule reminder: $e");
   }
@@ -145,8 +170,59 @@ Future<void> cancelReminder(String luminId) async {
   }
 }
 
+/// Найближчий момент [hour]:[minute] у локальному часовому поясі (сьогодні або завтра).
+tz.TZDateTime nextInstanceOf(int hour, int minute, tz.TZDateTime now) {
+  var next = tz.TZDateTime(now.location, now.year, now.month, now.day, hour, minute);
+  if (!next.isAfter(now)) {
+    next = tz.TZDateTime(now.location, now.year, now.month, now.day + 1, hour, minute);
+  }
+  return next;
+}
+
+/// Щоденне нагадування «запиши день». Ніколи не кидає винятків.
+Future<void> scheduleDailyReminder({
+  required int hour,
+  required int minute,
+  required String title,
+  required String body,
+}) async {
+  try {
+    await notifications.cancel(dailyReminderId);
+    final first = nextInstanceOf(hour, minute, tz.TZDateTime.now(tz.local));
+    await _zoned(dailyReminderId, title, body, first, repeatDaily: true);
+    debugPrint("📅 Daily reminder from $first");
+  } catch (e) {
+    debugPrint("❌ Failed to schedule daily reminder: $e");
+  }
+}
+
+Future<void> cancelDailyReminder() async {
+  try {
+    await notifications.cancel(dailyReminderId);
+  } catch (e) {
+    debugPrint("❌ Failed to cancel daily reminder: $e");
+  }
+}
+
+/// Ставить щоденне нагадування заново за збереженими налаштуваннями.
+Future<void> _restoreDailyReminder() async {
+  try {
+    final text = SettingsMemory.dailyReminderText;
+    if (!SettingsMemory.dailyReminderEnabled || text == null) return;
+    final time = SettingsMemory.dailyReminderTime;
+    await scheduleDailyReminder(
+      hour: time.hour,
+      minute: time.minute,
+      title: text.title,
+      body: text.body,
+    );
+  } catch (e) {
+    debugPrint("⚠ Daily reminder restore skipped: $e");
+  }
+}
+
 /// Скасовує всі нагадування й ставить заново ті, що ще в майбутньому
-/// (після відновлення бекапу або очищення бази).
+/// (після відновлення бекапу або очищення бази). Щоденне нагадування зберігається.
 Future<void> rescheduleAll(Iterable<DiaryEntry> entries) async {
   try {
     await notifications.cancelAll();
@@ -156,4 +232,5 @@ Future<void> rescheduleAll(Iterable<DiaryEntry> entries) async {
   for (final e in entries) {
     if (e.remindAt != null) await scheduleReminder(e);
   }
+  await _restoreDailyReminder();
 }

@@ -10,6 +10,7 @@ import 'settings_cyra.dart';
 
 // 🆕 календар
 import 'calendar_view.dart';
+import 'mood_stats.dart';
 
 // 🆕 пошук
 import '../widgets/search_delegate.dart';
@@ -141,6 +142,15 @@ class _HomeAsfinState extends State<HomeAsfin> {
                 MaterialPageRoute(builder: (_) => const CalendarView()),
               );
             },
+          ),
+
+          IconButton(
+            icon: const Icon(Icons.insights_rounded),
+            tooltip: t.moodStats,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MoodStats()),
+            ),
           ),
 
           IconButton(

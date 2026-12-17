@@ -103,5 +103,37 @@
 
   "@appName": {
     "description": "Назва застосунку, відображається вгорі"
-  }
+  },
+
+  "tagNameHint": "Назва тегу",
+  "newTag": "Новий тег",
+  "renameTag": "Перейменувати тег",
+  "mergeTagsQuestion": "Тег #{to} вже існує. Об'єднати з ним #{from}?",
+  "deleteTagQuestion": "Видалити тег #{tag}? Його буде прибрано із записів: {count}. Самі записи залишаться.",
+  "manageTags": "Теги",
+  "manageTagsHint": "Додати, перейменувати чи видалити теги",
+  "noTags": "Тегів поки немає",
+  "entriesCount": "Записів: {count}",
+  "moodStats": "Статистика настрою",
+  "noEntriesForPeriod": "За цей період записів немає",
+  "moodTrend": "Настрій у часі",
+  "moodDistribution": "Як часто",
+  "moodByTag": "Настрій за тегами",
+  "periodWeek": "Тиждень",
+  "periodMonth": "Місяць",
+  "periodYear": "Рік",
+  "periodAll": "Усе",
+  "entriesLabel": "записів",
+  "averageMood": "середній настрій",
+  "streakDays": "днів поспіль",
+  "biometricReason": "Розблокувати Mitsuri Diary",
+  "useBiometrics": "Увійти за відбитком / Face ID",
+  "biometricUnlock": "Вхід за біометрією",
+  "biometricUnlockHint": "Відбиток або Face ID замість PIN",
+  "dailyReminder": "Щоденне нагадування",
+  "dailyReminderAt": "Щодня о {time}",
+  "dailyReminderHint": "Нагадає записати, як минув день",
+  "dailyReminderTime": "Час нагадування",
+  "dailyReminderNotifTitle": "💖 Як минув твій день?",
+  "dailyReminderNotifBody": "Знайди хвилинку записати це в Mitsuri Diary"
 }

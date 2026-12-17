@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../services/biometric_service.dart';
 import '../services/celestium_chest.dart';
 import '../l10n/app_localizations.dart';
 
@@ -135,11 +136,37 @@ class _LockPageState extends State<_LockPage> {
   bool _busy = false;
   int _lockSeconds = 0;
   Timer? _ticker;
+  bool _bioEnabled = false;
+  bool _bioBusy = false;
 
   @override
   void initState() {
     super.initState();
     widget.chest.pinLockRemaining().then(_startCountdown);
+    _initBiometric();
+  }
+
+  Future<void> _initBiometric() async {
+    final enabled = await widget.chest.isBiometricEnabled() &&
+        await BiometricService.isAvailable();
+    if (!mounted || !enabled) return;
+    setState(() => _bioEnabled = true);
+    // Одразу пропонуємо відбиток — PIN лишається запасним варіантом
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
+  }
+
+  Future<void> _tryBiometric() async {
+    if (_bioBusy || !mounted) return;
+    setState(() => _bioBusy = true);
+    final ok = await BiometricService.authenticate(
+      AppLocalizations.of(context)!.biometricReason,
+    );
+    if (!mounted) return;
+    setState(() => _bioBusy = false);
+    if (ok) {
+      await widget.chest.markUnlocked();
+      widget.onUnlocked();
+    }
   }
 
   void _startCountdown(Duration d) {
@@ -214,7 +241,15 @@ class _LockPageState extends State<_LockPage> {
             ElevatedButton(
               onPressed: (_busy || locked) ? null : _checkPin,
               child: Text(t.pinButton),
-            )
+            ),
+            if (_bioEnabled) ...[
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: _bioBusy ? null : _tryBiometric,
+                icon: const Icon(Icons.fingerprint, size: 28),
+                label: Text(t.useBiometrics),
+              ),
+            ],
           ],
         ),
       ),

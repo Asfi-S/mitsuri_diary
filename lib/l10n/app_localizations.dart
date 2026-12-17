@@ -614,6 +614,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t start Mitsuri Diary'**
   String get startupError;
+
+  /// No description provided for @tagNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagNameHint;
+
+  /// No description provided for @newTag.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get newTag;
+
+  /// No description provided for @renameTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename tag'**
+  String get renameTag;
+
+  /// No description provided for @mergeTagsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag #{to} already exists. Merge #{from} into it?'**
+  String mergeTagsQuestion(String from, String to);
+
+  /// No description provided for @deleteTagQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag #{tag}? It will be removed from {count} entries. The entries themselves stay.'**
+  String deleteTagQuestion(String tag, int count);
+
+  /// No description provided for @manageTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get manageTags;
+
+  /// No description provided for @manageTagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add, rename or delete tags'**
+  String get manageTagsHint;
+
+  /// No description provided for @noTags.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet'**
+  String get noTags;
+
+  /// No description provided for @entriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries: {count}'**
+  String entriesCount(int count);
+
+  /// No description provided for @moodStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood stats'**
+  String get moodStats;
+
+  /// No description provided for @noEntriesForPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries for this period'**
+  String get noEntriesForPeriod;
+
+  /// No description provided for @moodTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood over time'**
+  String get moodTrend;
+
+  /// No description provided for @moodDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get moodDistribution;
+
+  /// No description provided for @moodByTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood by tag'**
+  String get moodByTag;
+
+  /// No description provided for @periodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get periodWeek;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get periodMonth;
+
+  /// No description provided for @periodYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get periodYear;
+
+  /// No description provided for @periodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get periodAll;
+
+  /// No description provided for @entriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'entries'**
+  String get entriesLabel;
+
+  /// No description provided for @averageMood.
+  ///
+  /// In en, this message translates to:
+  /// **'average mood'**
+  String get averageMood;
+
+  /// No description provided for @streakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days in a row'**
+  String get streakDays;
+
+  /// No description provided for @biometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Mitsuri Diary'**
+  String get biometricReason;
+
+  /// No description provided for @useBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint / Face ID'**
+  String get useBiometrics;
+
+  /// No description provided for @biometricUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with biometrics'**
+  String get biometricUnlock;
+
+  /// No description provided for @biometricUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint or Face ID instead of the PIN'**
+  String get biometricUnlockHint;
+
+  /// No description provided for @dailyReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get dailyReminder;
+
+  /// No description provided for @dailyReminderAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String dailyReminderAt(String time);
+
+  /// No description provided for @dailyReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A nudge to write about your day'**
+  String get dailyReminderHint;
+
+  /// No description provided for @dailyReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get dailyReminderTime;
+
+  /// No description provided for @dailyReminderNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'💖 How was your day?'**
+  String get dailyReminderNotifTitle;
+
+  /// No description provided for @dailyReminderNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a minute to write it down in Mitsuri Diary'**
+  String get dailyReminderNotifBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

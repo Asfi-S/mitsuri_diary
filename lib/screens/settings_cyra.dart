@@ -8,8 +8,11 @@ import '../data/mitsuri_restore.dart';
 import '../data/asfin_memory.dart';
 import '../services/celestium_chest.dart';
 import '../services/notification_service.dart';
+import '../services/biometric_service.dart';
+import '../services/settings_memory.dart';
 
 import 'about_mitsuri.dart';
+import 'tags_screen.dart';
 
 class SettingsCyra extends StatefulWidget {
   final Function(Locale) onChangeLanguage;
@@ -26,6 +29,10 @@ class SettingsCyra extends StatefulWidget {
 class _SettingsCyraState extends State<SettingsCyra> {
   bool _processing = false;
   bool _hasPin = false;
+  bool _bioAvailable = false;
+  bool _bioEnabled = false;
+  bool _dailyOn = SettingsMemory.dailyReminderEnabled;
+  TimeOfDay _dailyTime = SettingsMemory.dailyReminderTime;
 
   @override
   void initState() {
@@ -33,9 +40,98 @@ class _SettingsCyraState extends State<SettingsCyra> {
     _loadPin();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncDailyReminderLanguage();
+  }
+
   Future<void> _loadPin() async {
-    final has = await CelestiumChest().hasPin();
-    if (mounted) setState(() => _hasPin = has);
+    final chest = CelestiumChest();
+    final has = await chest.hasPin();
+    final available = await BiometricService.isAvailable();
+    final enabled = await chest.isBiometricEnabled();
+    if (mounted) {
+      setState(() {
+        _hasPin = has;
+        _bioAvailable = available;
+        _bioEnabled = enabled;
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // BIOMETRICS
+  // ---------------------------------------------------------------------------
+
+  Future<void> _toggleBiometric(bool on) async {
+    final t = AppLocalizations.of(context)!;
+    if (on) {
+      // Вмикаємо лише після успішної перевірки — щоб не замкнути себе
+      final ok = await BiometricService.authenticate(t.biometricReason);
+      if (!ok) return;
+    }
+    await CelestiumChest().setBiometricEnabled(on);
+    if (mounted) setState(() => _bioEnabled = on);
+  }
+
+  // ---------------------------------------------------------------------------
+  // DAILY REMINDER
+  // ---------------------------------------------------------------------------
+
+  Future<void> _applyDaily(bool on, TimeOfDay time) async {
+    final t = AppLocalizations.of(context)!;
+    await SettingsMemory.saveDailyReminder(
+      enabled: on,
+      time: time,
+      title: t.dailyReminderNotifTitle,
+      body: t.dailyReminderNotifBody,
+    );
+    if (on) {
+      await scheduleDailyReminder(
+        hour: time.hour,
+        minute: time.minute,
+        title: t.dailyReminderNotifTitle,
+        body: t.dailyReminderNotifBody,
+      );
+    } else {
+      await cancelDailyReminder();
+    }
+    if (mounted) {
+      setState(() {
+        _dailyOn = on;
+        _dailyTime = time;
+      });
+    }
+  }
+
+  Future<void> _toggleDaily(bool on) async {
+    if (!on) return _applyDaily(false, _dailyTime);
+
+    final t = AppLocalizations.of(context)!;
+    final time = await showTimePicker(context: context, initialTime: _dailyTime);
+    if (time == null || !mounted) return;
+
+    final allowed = await ensureNotificationPermission();
+    if (!allowed) _toast(t.notificationsDenied);
+    await _applyDaily(true, time);
+  }
+
+  Future<void> _pickDailyTime() async {
+    final time = await showTimePicker(context: context, initialTime: _dailyTime);
+    if (time == null || !mounted) return;
+    await _applyDaily(true, time);
+  }
+
+  /// Після зміни мови переписуємо текст щоденного сповіщення новою мовою.
+  void _syncDailyReminderLanguage() {
+    if (!_dailyOn) return;
+    final t = AppLocalizations.of(context)!;
+    final saved = SettingsMemory.dailyReminderText;
+    if (saved?.title != t.dailyReminderNotifTitle ||
+        saved?.body != t.dailyReminderNotifBody) {
+      _applyDaily(true, _dailyTime);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -341,6 +437,42 @@ class _SettingsCyraState extends State<SettingsCyra> {
                     subtitle: t.removeProtection,
                     onTap: _removePin,
                   ),
+                if (_hasPin && _bioAvailable)
+                  SwitchListTile(
+                    secondary: const Icon(Icons.fingerprint, color: Colors.indigo),
+                    title: Text(t.biometricUnlock),
+                    subtitle: Text(t.biometricUnlockHint),
+                    value: _bioEnabled,
+                    onChanged: _toggleBiometric,
+                  ),
+                const Divider(),
+                SwitchListTile(
+                  secondary: const Icon(Icons.edit_calendar_rounded, color: Colors.deepOrange),
+                  title: Text(t.dailyReminder),
+                  subtitle: Text(_dailyOn
+                      ? t.dailyReminderAt(_dailyTime.format(context))
+                      : t.dailyReminderHint),
+                  value: _dailyOn,
+                  onChanged: _toggleDaily,
+                ),
+                if (_dailyOn)
+                  _buildItem(
+                    icon: Icons.schedule_rounded,
+                    color: Colors.deepOrange,
+                    title: t.dailyReminderTime,
+                    subtitle: _dailyTime.format(context),
+                    onTap: _pickDailyTime,
+                  ),
+                _buildItem(
+                  icon: Icons.sell_rounded,
+                  color: Colors.pink,
+                  title: t.manageTags,
+                  subtitle: t.manageTagsHint,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TagsScreen()),
+                  ),
+                ),
                 const Divider(),
                 _buildItem(
                   icon: Icons.info_rounded,
