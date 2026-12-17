@@ -370,4 +370,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyReminderNotifBody => 'Take a minute to write it down in Mitsuri Diary';
+
+  @override
+  String get movedToTrash => 'Entry moved to trash';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get trash => 'Recently deleted';
+
+  @override
+  String get trashSubtitle => 'Deleted entries are kept for 30 days';
+
+  @override
+  String get trashHint => 'Entries here are deleted for good after 30 days.';
+
+  @override
+  String get trashEmpty => 'Nothing here — no deleted entries';
+
+  @override
+  String trashDaysLeft(int days) {
+    return 'Deleted for good in $days d';
+  }
+
+  @override
+  String get restoreEntry => 'Restore';
+
+  @override
+  String get entryRestored => 'Entry restored';
+
+  @override
+  String get deleteForever => 'Delete forever';
+
+  @override
+  String get deleteForeverQuestion => 'This entry will be deleted for good. This can\'t be undone.';
+
+  @override
+  String get emptyTrash => 'Empty trash';
+
+  @override
+  String emptyTrashQuestion(int count) {
+    return 'Delete all $count entries in the trash for good? This can\'t be undone.';
+  }
+
+  @override
+  String get draftRestored => 'Unsaved draft restored';
+
+  @override
+  String get discardDraft => 'Discard';
+
+  @override
+  String get dateInFuture => '⛔ This time hasn\'t come yet';
+
+  @override
+  String get newEntryForDay => 'New entry for this day';
 }

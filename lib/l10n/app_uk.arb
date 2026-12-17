@@ -135,5 +135,23 @@
   "dailyReminderHint": "Нагадає записати, як минув день",
   "dailyReminderTime": "Час нагадування",
   "dailyReminderNotifTitle": "💖 Як минув твій день?",
-  "dailyReminderNotifBody": "Знайди хвилинку записати це в Mitsuri Diary"
+  "dailyReminderNotifBody": "Знайди хвилинку записати це в Mitsuri Diary",
+
+  "movedToTrash": "Запис переміщено в кошик",
+  "undo": "Скасувати",
+  "trash": "Нещодавно видалені",
+  "trashSubtitle": "Видалені записи зберігаються 30 днів",
+  "trashHint": "Записи звідси видаляються назавжди через 30 днів.",
+  "trashEmpty": "Тут порожньо — видалених записів немає",
+  "trashDaysLeft": "Зникне назавжди через {days} дн.",
+  "restoreEntry": "Відновити",
+  "entryRestored": "Запис відновлено",
+  "deleteForever": "Видалити назавжди",
+  "deleteForeverQuestion": "Запис буде видалено назавжди. Цю дію не можна скасувати.",
+  "emptyTrash": "Очистити кошик",
+  "emptyTrashQuestion": "Видалити назавжди всі записи з кошика ({count})? Цю дію не можна скасувати.",
+  "draftRestored": "Відновлено незбережену чернетку",
+  "discardDraft": "Відкинути",
+  "dateInFuture": "⛔ Цей час ще не настав",
+  "newEntryForDay": "Новий запис на цей день"
 }

@@ -4,7 +4,7 @@ import '../l10n/app_localizations.dart';
 
 import '../data/asfin_memory.dart';
 import '../models/diary_entry.dart';
-import '../services/notification_service.dart';
+import '../services/trash_service.dart';
 import 'entry_lumin.dart';
 import 'settings_cyra.dart';
 
@@ -179,7 +179,7 @@ class _HomeAsfinState extends State<HomeAsfin> {
       body: ValueListenableBuilder<Box<DiaryEntry>>(
         valueListenable: AsfinMemory.notesBox!.listenable(),
         builder: (context, box, _) {
-          final entries = _sorted(box.values);
+          final entries = _sorted(AsfinMemory.live(box.values));
 
           final tags = <String>{for (final e in entries) ...e.tags}.toList();
           // Якщо активний тег зник (запис видалено) — показуємо всі
@@ -312,24 +312,28 @@ class _HomeAsfinState extends State<HomeAsfin> {
               ),
 
               IconButton(
-                icon: const Icon(Icons.delete_forever_rounded, color: Colors.redAccent),
+                icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                tooltip: t.delete,
+                // У кошик, без підтвердження: запис можна повернути кнопкою «Скасувати»
+                // або з «Нещодавно видалених» протягом 30 днів
                 onPressed: () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (_) => AlertDialog(
-                      title: Text(t.clearAllTitle),
-                      content: Text(t.clearAllWarning),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
-                        ElevatedButton(onPressed: () => Navigator.pop(context, true), child: Text(t.delete)),
-                      ],
-                    ),
-                  );
-
-                  if (ok == true) {
-                    await AsfinMemory.delete(entry.luminId);
-                    await cancelReminder(entry.luminId);
-                  }
+                  final messenger = ScaffoldMessenger.of(context);
+                  await TrashService.trash(entry);
+                  messenger
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(
+                      content: Text(t.movedToTrash),
+                      duration: const Duration(seconds: 6),
+                      action: SnackBarAction(
+                        label: t.undo,
+                        onPressed: () {
+                          final current = AsfinMemory.get(entry.luminId);
+                          if (current != null && current.isDeleted) {
+                            TrashService.restore(current);
+                          }
+                        },
+                      ),
+                    ));
                 },
               ),
             ],

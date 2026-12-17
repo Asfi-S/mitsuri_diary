@@ -370,4 +370,59 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dailyReminderNotifBody => 'Mitsuri Diary に少し書き留めてみよう';
+
+  @override
+  String get movedToTrash => 'エントリーをゴミ箱に移動しました';
+
+  @override
+  String get undo => '元に戻す';
+
+  @override
+  String get trash => '最近削除した項目';
+
+  @override
+  String get trashSubtitle => '削除したエントリーは30日間保管されます';
+
+  @override
+  String get trashHint => 'ここにあるエントリーは30日後に完全に削除されます。';
+
+  @override
+  String get trashEmpty => '削除したエントリーはありません';
+
+  @override
+  String trashDaysLeft(int days) {
+    return 'あと$days日で完全に削除';
+  }
+
+  @override
+  String get restoreEntry => '復元';
+
+  @override
+  String get entryRestored => 'エントリーを復元しました';
+
+  @override
+  String get deleteForever => '完全に削除';
+
+  @override
+  String get deleteForeverQuestion => 'このエントリーは完全に削除されます。元に戻せません。';
+
+  @override
+  String get emptyTrash => 'ゴミ箱を空にする';
+
+  @override
+  String emptyTrashQuestion(int count) {
+    return 'ゴミ箱のエントリー$count件をすべて完全に削除しますか？元に戻せません。';
+  }
+
+  @override
+  String get draftRestored => '保存されていない下書きを復元しました';
+
+  @override
+  String get discardDraft => '破棄';
+
+  @override
+  String get dateInFuture => '⛔ まだその時刻になっていません';
+
+  @override
+  String get newEntryForDay => 'この日の新しいエントリー';
 }

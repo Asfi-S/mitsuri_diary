@@ -370,4 +370,59 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dailyReminderNotifBody => 'Знайди хвилинку записати це в Mitsuri Diary';
+
+  @override
+  String get movedToTrash => 'Запис переміщено в кошик';
+
+  @override
+  String get undo => 'Скасувати';
+
+  @override
+  String get trash => 'Нещодавно видалені';
+
+  @override
+  String get trashSubtitle => 'Видалені записи зберігаються 30 днів';
+
+  @override
+  String get trashHint => 'Записи звідси видаляються назавжди через 30 днів.';
+
+  @override
+  String get trashEmpty => 'Тут порожньо — видалених записів немає';
+
+  @override
+  String trashDaysLeft(int days) {
+    return 'Зникне назавжди через $days дн.';
+  }
+
+  @override
+  String get restoreEntry => 'Відновити';
+
+  @override
+  String get entryRestored => 'Запис відновлено';
+
+  @override
+  String get deleteForever => 'Видалити назавжди';
+
+  @override
+  String get deleteForeverQuestion => 'Запис буде видалено назавжди. Цю дію не можна скасувати.';
+
+  @override
+  String get emptyTrash => 'Очистити кошик';
+
+  @override
+  String emptyTrashQuestion(int count) {
+    return 'Видалити назавжди всі записи з кошика ($count)? Цю дію не можна скасувати.';
+  }
+
+  @override
+  String get draftRestored => 'Відновлено незбережену чернетку';
+
+  @override
+  String get discardDraft => 'Відкинути';
+
+  @override
+  String get dateInFuture => '⛔ Цей час ще не настав';
+
+  @override
+  String get newEntryForDay => 'Новий запис на цей день';
 }

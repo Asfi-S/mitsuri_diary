@@ -78,7 +78,7 @@ class TagsScreen extends StatelessWidget {
         builder: (context, _, __) => ValueListenableBuilder<Box<DiaryEntry>>(
           valueListenable: AsfinMemory.notesBox!.listenable(),
           builder: (context, box, _) {
-            final entries = box.values.toList();
+            final entries = AsfinMemory.live(box.values).toList();
             final tags = TagStore.available(entries);
             final counts = <String, int>{};
             for (final e in entries) {

@@ -370,4 +370,59 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dailyReminderNotifBody => '花一分钟记在 Mitsuri Diary 里吧';
+
+  @override
+  String get movedToTrash => '日记已移到回收站';
+
+  @override
+  String get undo => '撤销';
+
+  @override
+  String get trash => '最近删除';
+
+  @override
+  String get trashSubtitle => '删除的日记保留 30 天';
+
+  @override
+  String get trashHint => '这里的日记将在 30 天后被永久删除。';
+
+  @override
+  String get trashEmpty => '这里是空的，没有已删除的日记';
+
+  @override
+  String trashDaysLeft(int days) {
+    return '$days 天后永久删除';
+  }
+
+  @override
+  String get restoreEntry => '恢复';
+
+  @override
+  String get entryRestored => '日记已恢复';
+
+  @override
+  String get deleteForever => '永久删除';
+
+  @override
+  String get deleteForeverQuestion => '这条日记将被永久删除，无法撤销。';
+
+  @override
+  String get emptyTrash => '清空回收站';
+
+  @override
+  String emptyTrashQuestion(int count) {
+    return '永久删除回收站中的全部 $count 条日记？此操作无法撤销。';
+  }
+
+  @override
+  String get draftRestored => '已恢复未保存的草稿';
+
+  @override
+  String get discardDraft => '丢弃';
+
+  @override
+  String get dateInFuture => '⛔ 这个时间还没到';
+
+  @override
+  String get newEntryForDay => '为这一天写日记';
 }

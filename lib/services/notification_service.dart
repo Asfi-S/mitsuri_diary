@@ -230,7 +230,7 @@ Future<void> rescheduleAll(Iterable<DiaryEntry> entries) async {
     debugPrint("❌ Failed to cancel reminders: $e");
   }
   for (final e in entries) {
-    if (e.remindAt != null) await scheduleReminder(e);
+    if (e.remindAt != null && !e.isDeleted) await scheduleReminder(e);
   }
   await _restoreDailyReminder();
 }

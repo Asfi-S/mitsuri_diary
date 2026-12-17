@@ -800,6 +800,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take a minute to write it down in Mitsuri Diary'**
   String get dailyReminderNotifBody;
+
+  /// No description provided for @movedToTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry moved to trash'**
+  String get movedToTrash;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get trash;
+
+  /// No description provided for @trashSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted entries are kept for 30 days'**
+  String get trashSubtitle;
+
+  /// No description provided for @trashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries here are deleted for good after 30 days.'**
+  String get trashHint;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here — no deleted entries'**
+  String get trashEmpty;
+
+  /// No description provided for @trashDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted for good in {days} d'**
+  String trashDaysLeft(int days);
+
+  /// No description provided for @restoreEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreEntry;
+
+  /// No description provided for @entryRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry restored'**
+  String get entryRestored;
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteForever;
+
+  /// No description provided for @deleteForeverQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry will be deleted for good. This can\'t be undone.'**
+  String get deleteForeverQuestion;
+
+  /// No description provided for @emptyTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty trash'**
+  String get emptyTrash;
+
+  /// No description provided for @emptyTrashQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all {count} entries in the trash for good? This can\'t be undone.'**
+  String emptyTrashQuestion(int count);
+
+  /// No description provided for @draftRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved draft restored'**
+  String get draftRestored;
+
+  /// No description provided for @discardDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardDraft;
+
+  /// No description provided for @dateInFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'⛔ This time hasn\'t come yet'**
+  String get dateInFuture;
+
+  /// No description provided for @newEntryForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry for this day'**
+  String get newEntryForDay;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

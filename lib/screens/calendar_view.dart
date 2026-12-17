@@ -18,6 +18,15 @@ class _CalendarViewState extends State<CalendarView> {
   DateTime _focused = DateTime.now();
   DateTime? _selected;
 
+  bool _isFuture(DateTime day) {
+    final now = DateTime.now();
+    return DateTime(
+      day.year,
+      day.month,
+      day.day,
+    ).isAfter(DateTime(now.year, now.month, now.day));
+  }
+
   /// Групуємо записи по даті (YYYY-MM-DD)
   Map<DateTime, List<DiaryEntry>> _groupByDay(Iterable<DiaryEntry> all) {
     final map = <DateTime, List<DiaryEntry>>{};
@@ -48,46 +57,74 @@ class _CalendarViewState extends State<CalendarView> {
     );
   }
 
-  Widget _buildBody(AppLocalizations t, List<DiaryEntry> Function(DateTime) entriesOf) {
+  Widget _buildBody(
+    AppLocalizations t,
+    List<DiaryEntry> Function(DateTime) entriesOf,
+  ) {
     return Column(
-        children: [
-          TableCalendar(
-            firstDay: DateTime(2020),
-            lastDay: DateTime(2100),
-            focusedDay: _focused,
-            selectedDayPredicate: (d) => isSameDay(d, _selected),
-            calendarFormat: CalendarFormat.month,
-            eventLoader: (day) => entriesOf(day),
+      children: [
+        TableCalendar(
+          firstDay: DateTime(2020),
+          lastDay: DateTime(2100),
+          focusedDay: _focused,
+          selectedDayPredicate: (d) => isSameDay(d, _selected),
+          calendarFormat: CalendarFormat.month,
+          eventLoader: (day) => entriesOf(day),
 
-            calendarStyle: CalendarStyle(
-              markerDecoration: BoxDecoration(
-                color: Colors.pinkAccent,
-                shape: BoxShape.circle,
-              ),
-              markersAlignment: Alignment.bottomCenter,
-              todayDecoration: BoxDecoration(
-                color: Colors.pinkAccent.withValues(alpha: .4),
-                shape: BoxShape.circle,
-              ),
-              selectedDecoration: const BoxDecoration(
-                color: Colors.pinkAccent,
-                shape: BoxShape.circle,
-              ),
+          calendarStyle: CalendarStyle(
+            markerDecoration: BoxDecoration(
+              color: Colors.pinkAccent,
+              shape: BoxShape.circle,
             ),
-
-            onDaySelected: (selectedDay, focusedDay) {
-              setState(() {
-                _selected = selectedDay;
-                _focused = focusedDay;
-              });
-            },
+            markersAlignment: Alignment.bottomCenter,
+            todayDecoration: BoxDecoration(
+              color: Colors.pinkAccent.withValues(alpha: .4),
+              shape: BoxShape.circle,
+            ),
+            selectedDecoration: const BoxDecoration(
+              color: Colors.pinkAccent,
+              shape: BoxShape.circle,
+            ),
           ),
 
-          const SizedBox(height: 10),
-          if (_selected != null)
-            Expanded(
-              child: ListView(
-                children: entriesOf(_selected!).map((entry) {
+          onDaySelected: (selectedDay, focusedDay) {
+            setState(() {
+              _selected = selectedDay;
+              _focused = focusedDay;
+            });
+          },
+        ),
+
+        const SizedBox(height: 10),
+        if (_selected != null)
+          Expanded(
+            child: ListView(
+              children: [
+                // ➕ Запис на вибраний день (лише минуле або сьогодні)
+                if (!_isFuture(_selected!))
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.add_rounded),
+                        label: Text(t.newEntryForDay),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => EntryLumin(
+                              initialDate: DateTime(
+                                _selected!.year,
+                                _selected!.month,
+                                _selected!.day,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ...entriesOf(_selected!).map((entry) {
                   return ListTile(
                     title: Text(entry.title),
                     subtitle: Text(entry.body.isEmpty ? "..." : entry.body),
@@ -102,15 +139,13 @@ class _CalendarViewState extends State<CalendarView> {
                       ),
                     ),
                   );
-                }).toList(),
-              ),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(t.pickDay),
+                }),
+              ],
             ),
-        ],
+          )
+        else
+          Padding(padding: const EdgeInsets.all(20), child: Text(t.pickDay)),
+      ],
     );
   }
 }

@@ -133,5 +133,23 @@
   "dailyReminderHint": "一日の出来事を書くようお知らせ",
   "dailyReminderTime": "リマインダーの時刻",
   "dailyReminderNotifTitle": "💖 今日はどんな一日だった？",
-  "dailyReminderNotifBody": "Mitsuri Diary に少し書き留めてみよう"
+  "dailyReminderNotifBody": "Mitsuri Diary に少し書き留めてみよう",
+
+  "movedToTrash": "エントリーをゴミ箱に移動しました",
+  "undo": "元に戻す",
+  "trash": "最近削除した項目",
+  "trashSubtitle": "削除したエントリーは30日間保管されます",
+  "trashHint": "ここにあるエントリーは30日後に完全に削除されます。",
+  "trashEmpty": "削除したエントリーはありません",
+  "trashDaysLeft": "あと{days}日で完全に削除",
+  "restoreEntry": "復元",
+  "entryRestored": "エントリーを復元しました",
+  "deleteForever": "完全に削除",
+  "deleteForeverQuestion": "このエントリーは完全に削除されます。元に戻せません。",
+  "emptyTrash": "ゴミ箱を空にする",
+  "emptyTrashQuestion": "ゴミ箱のエントリー{count}件をすべて完全に削除しますか？元に戻せません。",
+  "draftRestored": "保存されていない下書きを復元しました",
+  "discardDraft": "破棄",
+  "dateInFuture": "⛔ まだその時刻になっていません",
+  "newEntryForDay": "この日の新しいエントリー"
 }

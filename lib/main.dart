@@ -10,6 +10,8 @@ import 'services/celestium_chest.dart';
 import 'services/notification_service.dart';
 import 'services/settings_memory.dart';
 import 'services/tag_store.dart';
+import 'services/trash_service.dart';
+import 'data/draft_store.dart';
 
 import 'screens/home_asfin.dart';
 import 'screens/lock_gate.dart';
@@ -52,6 +54,11 @@ Future<void> initCore() async {
       ]);
       final cipher = results[1] as ({List<int> key, bool created});
       await AsfinMemory.initWithKey(cipher.key, keyIsNew: cipher.created);
+      await TrashService.purgeExpired().catchError((Object e) {
+        debugPrint("⚠ Trash purge failed: $e");
+        return 0;
+      });
+      await DraftStore.init(cipher.key, keyIsNew: cipher.created);
     }(),
   ]);
 }

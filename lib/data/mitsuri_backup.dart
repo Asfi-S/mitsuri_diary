@@ -15,8 +15,8 @@ class MitsuriBackup {
     String password, {
     String dialogTitle = "Save Mitsuri Diary backup",
   }) async {
-    // 1 — беремо всі записи з пам’яті
-    final entries = AsfinMemory.getAll();
+    // 1 — беремо всі записи з пам’яті (разом із кошиком — він теж відновлюється)
+    final entries = AsfinMemory.notesBox!.values;
     final jsonStr = jsonEncode(entries.map((e) => e.toJson()).toList());
 
     // 2 — шифруємо JSON

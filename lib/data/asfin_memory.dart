@@ -73,9 +73,21 @@ class AsfinMemory {
     return notesBox!.get(id);
   }
 
+  /// Лише активні записи (без кошика).
+  static Iterable<DiaryEntry> live(Iterable<DiaryEntry> values) =>
+      values.where((e) => !e.isDeleted);
+
+  /// Активні записи, новіші зміни першими.
   static List<DiaryEntry> getAll() {
-    final list = notesBox!.values.toList();
+    final list = live(notesBox!.values).toList();
     list.sort((a, b) => b.tunedAt.compareTo(a.tunedAt));
+    return list;
+  }
+
+  /// Записи в кошику, нещодавно видалені першими.
+  static List<DiaryEntry> getTrash() {
+    final list = notesBox!.values.where((e) => e.isDeleted).toList();
+    list.sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
     return list;
   }
 

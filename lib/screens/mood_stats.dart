@@ -28,7 +28,7 @@ class _MoodStatsState extends State<MoodStats> {
       body: ValueListenableBuilder<Box<DiaryEntry>>(
         valueListenable: AsfinMemory.notesBox!.listenable(),
         builder: (context, box, _) {
-          final data = computeMoodStats(box.values, _period);
+          final data = computeMoodStats(AsfinMemory.live(box.values), _period);
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [

@@ -133,5 +133,23 @@
   "dailyReminderHint": "提醒你记录今天",
   "dailyReminderTime": "提醒时间",
   "dailyReminderNotifTitle": "💖 今天过得怎么样？",
-  "dailyReminderNotifBody": "花一分钟记在 Mitsuri Diary 里吧"
+  "dailyReminderNotifBody": "花一分钟记在 Mitsuri Diary 里吧",
+
+  "movedToTrash": "日记已移到回收站",
+  "undo": "撤销",
+  "trash": "最近删除",
+  "trashSubtitle": "删除的日记保留 30 天",
+  "trashHint": "这里的日记将在 30 天后被永久删除。",
+  "trashEmpty": "这里是空的，没有已删除的日记",
+  "trashDaysLeft": "{days} 天后永久删除",
+  "restoreEntry": "恢复",
+  "entryRestored": "日记已恢复",
+  "deleteForever": "永久删除",
+  "deleteForeverQuestion": "这条日记将被永久删除，无法撤销。",
+  "emptyTrash": "清空回收站",
+  "emptyTrashQuestion": "永久删除回收站中的全部 {count} 条日记？此操作无法撤销。",
+  "draftRestored": "已恢复未保存的草稿",
+  "discardDraft": "丢弃",
+  "dateInFuture": "⛔ 这个时间还没到",
+  "newEntryForDay": "为这一天写日记"
 }

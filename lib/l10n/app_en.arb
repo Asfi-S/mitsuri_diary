@@ -175,5 +175,37 @@
         "type": "String"
       }
     }
+  },
+
+  "movedToTrash": "Entry moved to trash",
+  "undo": "Undo",
+  "trash": "Recently deleted",
+  "trashSubtitle": "Deleted entries are kept for 30 days",
+  "trashHint": "Entries here are deleted for good after 30 days.",
+  "trashEmpty": "Nothing here — no deleted entries",
+  "trashDaysLeft": "Deleted for good in {days} d",
+  "restoreEntry": "Restore",
+  "entryRestored": "Entry restored",
+  "deleteForever": "Delete forever",
+  "deleteForeverQuestion": "This entry will be deleted for good. This can't be undone.",
+  "emptyTrash": "Empty trash",
+  "emptyTrashQuestion": "Delete all {count} entries in the trash for good? This can't be undone.",
+  "draftRestored": "Unsaved draft restored",
+  "discardDraft": "Discard",
+  "dateInFuture": "⛔ This time hasn't come yet",
+  "newEntryForDay": "New entry for this day",
+  "@trashDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@emptyTrashQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

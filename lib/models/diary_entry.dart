@@ -39,6 +39,10 @@ class DiaryEntry extends HiveObject {
   @HiveField(7)
   final DateTime? remindAt;
 
+  // 🗑 Коли запис перемістили в кошик (null — запис активний)
+  @HiveField(8)
+  final DateTime? deletedAt;
+
   DiaryEntry({
     required this.luminId,
     required this.chronicleText,
@@ -48,7 +52,10 @@ class DiaryEntry extends HiveObject {
     this.mood = 3,
     this.isPinned = false,
     this.remindAt,
+    this.deletedAt,
   });
+
+  bool get isDeleted => deletedAt != null;
 
   /// Заголовок
   String get title {
@@ -86,24 +93,29 @@ class DiaryEntry extends HiveObject {
   ///
   /// [tunedAt] не змінюється, якщо не передано явно (закріплення ≠ редагування).
   /// [clearRemind] = true прибирає нагадування (бо `remindAt: null` означає «не змінювати»).
+  /// [restore] = true виймає запис із кошика.
   DiaryEntry copyWith({
     String? chronicleText,
+    DateTime? bornAt,
     DateTime? tunedAt,
     List<String>? tags,
     int? mood,
     bool? isPinned,
     DateTime? remindAt,
     bool clearRemind = false,
+    DateTime? deletedAt,
+    bool restore = false,
   }) {
     return DiaryEntry(
       luminId: luminId,
       chronicleText: chronicleText ?? this.chronicleText,
-      bornAt: bornAt,
+      bornAt: bornAt ?? this.bornAt,
       tunedAt: tunedAt ?? this.tunedAt,
       tags: tags ?? this.tags,
       mood: mood ?? this.mood,
       isPinned: isPinned ?? this.isPinned,
       remindAt: clearRemind ? null : (remindAt ?? this.remindAt),
+      deletedAt: restore ? null : (deletedAt ?? this.deletedAt),
     );
   }
 
@@ -118,6 +130,7 @@ class DiaryEntry extends HiveObject {
     'mood': mood,
     'isPinned': isPinned,
     'remindAt': remindAt?.toIso8601String(),
+    if (deletedAt != null) 'deletedAt': deletedAt!.toIso8601String(),
   };
 
   factory DiaryEntry.fromJson(Map<String, dynamic> json) {
@@ -130,6 +143,7 @@ class DiaryEntry extends HiveObject {
       mood: json['mood'] ?? 3,
       isPinned: json['isPinned'] ?? false,
       remindAt: json['remindAt'] != null ? DateTime.parse(json['remindAt']) : null,
+      deletedAt: json['deletedAt'] != null ? DateTime.parse(json['deletedAt']) : null,
     );
   }
 }

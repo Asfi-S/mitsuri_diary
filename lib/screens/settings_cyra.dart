@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../data/mitsuri_backup.dart';
 import '../data/mitsuri_restore.dart';
 import '../data/asfin_memory.dart';
+import '../data/draft_store.dart';
 import '../services/celestium_chest.dart';
 import '../services/notification_service.dart';
 import '../services/biometric_service.dart';
@@ -13,6 +14,7 @@ import '../services/settings_memory.dart';
 
 import 'about_mitsuri.dart';
 import 'tags_screen.dart';
+import 'trash_screen.dart';
 
 class SettingsCyra extends StatefulWidget {
   final Function(Locale) onChangeLanguage;
@@ -291,6 +293,7 @@ class _SettingsCyraState extends State<SettingsCyra> {
 
     if (ok == true) {
       await AsfinMemory.notesBox?.clear();
+      await DraftStore.clear();
       await rescheduleAll(const []); // скасувати всі нагадування
       _toast(t.allNotesDeleted);
     }
@@ -482,6 +485,16 @@ class _SettingsCyraState extends State<SettingsCyra> {
                   onTap: _openAbout,
                 ),
                 const Divider(),
+                _buildItem(
+                  icon: Icons.auto_delete_outlined,
+                  color: Colors.brown,
+                  title: t.trash,
+                  subtitle: t.trashSubtitle,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TrashScreen()),
+                  ),
+                ),
                 _buildItem(
                   icon: Icons.delete_forever,
                   color: Colors.redAccent,

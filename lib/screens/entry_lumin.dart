@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 // локалізації
@@ -5,6 +7,7 @@ import '../l10n/app_localizations.dart';
 
 import '../models/diary_entry.dart';
 import '../data/asfin_memory.dart';
+import '../data/draft_store.dart';
 import '../utils/date_format.dart';
 
 // 🆕 додаємо
@@ -19,7 +22,10 @@ import '../services/notification_service.dart';
 class EntryLumin extends StatefulWidget {
   final DiaryEntry? existing;
 
-  const EntryLumin({super.key, this.existing});
+  /// Для нового запису: на який день він пишеться (з календаря). null — сьогодні.
+  final DateTime? initialDate;
+
+  const EntryLumin({super.key, this.existing, this.initialDate});
 
   @override
   State<EntryLumin> createState() => _EntryLuminState();
@@ -43,6 +49,16 @@ class _EntryLuminState extends State<EntryLumin> {
 
   // 🆕 Нагадування
   DateTime? _remindAt;
+
+  // 📅 Дата запису (можна змінити — щоб написати про вчора)
+  late DateTime _bornAt;
+
+  // 📝 Автозбереження чернетки
+  late final String _draftKey = widget.existing?.luminId ?? EntryDraft.newKey;
+  Timer? _draftTimer;
+  AppLifecycleListener? _lifecycle;
+  String? _lastDraftSnapshot;
+  bool _finished = false; // запис збережено або зміни відкинуто — чернетку не пишемо
 
   /// Збережений список тегів + теги з усіх записів
   List<String> get _allTags =>
@@ -79,7 +95,110 @@ class _EntryLuminState extends State<EntryLumin> {
       }
     }
 
+    _bornAt = widget.existing?.bornAt ?? _initialBornAt();
+
     _initialSnapshot = _snapshot();
+    _lastDraftSnapshot = _initialSnapshot;
+
+    _restoreDraft();
+
+    // Пишемо чернетку раз на 2 с, якщо щось змінилось, і одразу — коли застосунок іде у фон
+    _draftTimer = Timer.periodic(const Duration(seconds: 2), (_) => _flushDraft());
+    _lifecycle = AppLifecycleListener(onHide: _flushDraft, onInactive: _flushDraft);
+  }
+
+  DateTime _initialBornAt() {
+    final now = DateTime.now();
+    final day = widget.initialDate;
+    if (day == null) return now;
+    final picked = DateTime(day.year, day.month, day.day, now.hour, now.minute);
+    return picked.isAfter(now) ? now : picked;
+  }
+
+  /// Якщо від минулого разу лишилась незбережена чернетка — відновлюємо її.
+  void _restoreDraft() {
+    final draft = DraftStore.load(_draftKey);
+    if (draft == null) return;
+
+    // Запис змінили пізніше за чернетку (наприклад, на іншому пристрої через бекап)
+    final existing = widget.existing;
+    if (existing != null && !draft.savedAt.isAfter(existing.tunedAt)) {
+      DraftStore.delete(_draftKey);
+      return;
+    }
+
+    _titleCtrl.text = draft.title;
+    _textCtrl.text = draft.body;
+    _selectedTags = List<String>.from(draft.tags);
+    _mood = draft.mood;
+    _isPinned = draft.isPinned;
+    _remindAt = draft.remindAt;
+    _bornAt = draft.bornAt;
+
+    if (_snapshot() == _initialSnapshot) {
+      DraftStore.delete(_draftKey);
+      return;
+    }
+    _lastDraftSnapshot = _snapshot();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final t = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(t.draftRestored),
+        duration: const Duration(seconds: 8),
+        action: SnackBarAction(label: t.discardDraft, onPressed: _discardDraft),
+      ));
+    });
+  }
+
+  /// «Відкинути» відновлену чернетку — повертаємо форму до збереженого стану.
+  void _discardDraft() {
+    final e = widget.existing;
+    final parts = e?.chronicleText.split('\n') ?? const <String>[];
+    setState(() {
+      _titleCtrl.text = parts.isNotEmpty ? parts.first.trim() : "";
+      _textCtrl.text = parts.length > 1 ? parts.sublist(1).join("\n").trim() : "";
+      _selectedTags = List<String>.from(e?.tags ?? const <String>[]);
+      _mood = e?.mood ?? 3;
+      _isPinned = e?.isPinned ?? false;
+      _remindAt = e?.remindAt;
+      _bornAt = e?.bornAt ?? _initialBornAt();
+    });
+    _lastDraftSnapshot = _snapshot();
+    DraftStore.delete(_draftKey);
+  }
+
+  void _flushDraft() {
+    if (_finished || !mounted) return;
+    final snap = _snapshot();
+    if (snap == _lastDraftSnapshot) return;
+    _lastDraftSnapshot = snap;
+
+    if (!_isDirty) {
+      DraftStore.delete(_draftKey);
+      return;
+    }
+    DraftStore.save(
+      _draftKey,
+      EntryDraft(
+        title: _titleCtrl.text,
+        body: _textCtrl.text,
+        tags: List<String>.from(_selectedTags),
+        mood: _mood,
+        isPinned: _isPinned,
+        remindAt: _remindAt,
+        bornAt: _bornAt,
+        savedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  /// Чернетка більше не потрібна (збережено або відкинуто).
+  Future<void> _finishDraft() async {
+    _finished = true;
+    _draftTimer?.cancel();
+    await DraftStore.delete(_draftKey);
   }
 
   /// Знімок стану форми — щоб питати «скасувати зміни?» лише коли вони є.
@@ -91,22 +210,28 @@ class _EntryLuminState extends State<EntryLumin> {
         _mood,
         _isPinned,
         _remindAt?.toIso8601String(),
+        _bornAt.toIso8601String(),
       ].join('\u0001');
 
   bool get _isDirty => _snapshot() != _initialSnapshot;
 
   @override
   void dispose() {
+    _draftTimer?.cancel();
+    _lifecycle?.dispose();
     _titleCtrl.dispose();
     _textCtrl.dispose();
     super.dispose();
   }
 
   Future<bool> _confirmExit() async {
-    if (!_isDirty) return true;
+    if (!_isDirty) {
+      await _finishDraft();
+      return true;
+    }
     final t = AppLocalizations.of(context)!;
 
-    return await showDialog<bool>(
+    final exit = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(t.discardTitle),
@@ -117,6 +242,35 @@ class _EntryLuminState extends State<EntryLumin> {
         ],
       ),
     ) ?? false;
+    if (exit) await _finishDraft();
+    return exit;
+  }
+
+  /// Вибір дати запису: лише минуле або зараз.
+  Future<void> _pickBornAt() async {
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _bornAt.isAfter(now) ? now : _bornAt,
+      firstDate: DateTime(2000),
+      lastDate: now,
+    );
+    if (date == null || !mounted) return;
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_bornAt),
+    );
+    if (time == null || !mounted) return;
+
+    final picked = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (picked.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.dateInFuture)),
+      );
+      return;
+    }
+    setState(() => _bornAt = picked);
   }
 
   // SAVE
@@ -138,7 +292,7 @@ class _EntryLuminState extends State<EntryLumin> {
         entry = DiaryEntry(
           luminId: now.millisecondsSinceEpoch.toString(),
           chronicleText: combined,
-          bornAt: now,
+          bornAt: _bornAt,
           tunedAt: now,
           tags: _selectedTags,
           mood: _mood,
@@ -148,6 +302,7 @@ class _EntryLuminState extends State<EntryLumin> {
       } else {
         entry = widget.existing!.copyWith(
           chronicleText: combined,
+          bornAt: _bornAt,
           tunedAt: now,
           tags: _selectedTags,
           mood: _mood,
@@ -159,6 +314,7 @@ class _EntryLuminState extends State<EntryLumin> {
 
       // 💾 Спершу зберігаємо запис — помилка нагадування не повинна його губити
       await AsfinMemory.save(entry);
+      await _finishDraft();
 
       // 🔔 Перевстановлюємо нагадування (стара версія скасовується, null = прибрати)
       await scheduleReminder(entry);
@@ -291,14 +447,29 @@ class _EntryLuminState extends State<EntryLumin> {
                     child: Column(
                       children: [
 
-                        if (isEditing) ...[
-                          Text("${t.createdAt}: ${AsfinDate.format(widget.existing!.bornAt)}",
+                        // 📅 Дата запису — натисни, щоб змінити (наприклад, написати про вчора)
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: _pickBornAt,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.event_note, size: 16, color: Colors.pinkAccent),
+                                const SizedBox(width: 6),
+                                Text(AsfinDate.format(_bornAt),
+                                    style: const TextStyle(fontSize: 13, color: Colors.pinkAccent)),
+                                const SizedBox(width: 4),
+                                Icon(Icons.edit, size: 14, color: Colors.pinkAccent.withValues(alpha: .7)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (isEditing && widget.existing!.tunedAt != widget.existing!.bornAt)
+                          Text("${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
                               style: const TextStyle(fontSize:12,color:Colors.grey)),
-                          if (widget.existing!.tunedAt != widget.existing!.bornAt)
-                            Text("${t.updatedAt}: ${AsfinDate.format(widget.existing!.tunedAt)}",
-                                style: const TextStyle(fontSize:12,color:Colors.grey)),
-                          const SizedBox(height:10),
-                        ],
+                        const SizedBox(height:10),
 
                         Form(
                           key:_form,
