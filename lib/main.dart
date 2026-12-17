@@ -9,6 +9,7 @@ import 'data/asfin_memory.dart';
 import 'services/celestium_chest.dart';
 import 'services/notification_service.dart';
 import 'services/settings_memory.dart';
+import 'services/tag_store.dart';
 
 import 'screens/home_asfin.dart';
 import 'screens/lock_gate.dart';
@@ -39,6 +40,9 @@ Future<void> initCore() async {
 
     // ⚙ SharedPreferences
     SettingsMemory.init(),
+
+    // 🏷 Список тегів (захищене сховище)
+    TagStore.init(),
 
     // 📦 Hive + 🔐 AES-ключ → 💾 зашифрована база
     () async {

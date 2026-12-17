@@ -28,6 +28,7 @@ class CelestiumChest {
   static const _keyPin = 'celestium_pin_code';
   static const _keyPinFails = 'celestium_pin_fails';
   static const _keyPinLockUntil = 'celestium_pin_lock_until';
+  static const _keyBiometric = 'celestium_biometric';
 
   /// Скільки помилок PIN дозволено без затримки.
   static const maxFreeAttempts = 5;
@@ -75,8 +76,27 @@ class CelestiumChest {
 
   Future<void> clearPin() async {
     await _secure.delete(key: _keyPin);
+    await _secure.delete(key: _keyBiometric); // без PIN відбиток не має сенсу
     await _resetAttempts();
   }
+
+  // -------------------------------------------------------------
+  // Вхід за відбитком / Face ID (лише як доповнення до PIN)
+  // -------------------------------------------------------------
+
+  Future<bool> isBiometricEnabled() async =>
+      (await _secure.read(key: _keyBiometric)) == '1';
+
+  Future<void> setBiometricEnabled(bool on) async {
+    if (on) {
+      await _secure.write(key: _keyBiometric, value: '1');
+    } else {
+      await _secure.delete(key: _keyBiometric);
+    }
+  }
+
+  /// Успішний вхід іншим способом (відбиток) — скидає лічильник помилок PIN.
+  Future<void> markUnlocked() => _resetAttempts();
 
   /// Скільки ще чекати до наступної спроби (Duration.zero — можна вводити).
   Future<Duration> pinLockRemaining() async {

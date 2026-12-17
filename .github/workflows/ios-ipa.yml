@@ -1,8 +1,9 @@
 # Збірка непідписаного .ipa для iOS.
 #
 # Запуск:
-#   • вручну — вкладка Actions → "iOS IPA" → Run workflow (коли файл уже є в master);
-#   • автоматично — на кожен pull request у master;
+#   • вручну — вкладка Actions → "iOS IPA" → Run workflow;
+#   • автоматично — на пуш у master або в гілки ci/** і на pull request у master
+#     (репозиторій публічний, тож macOS-хвилини безкоштовні);
 #   • автоматично — при пуші тегу v* (наприклад v1.0.3): .ipa ще й додається до GitHub Release.
 #
 # Результат — непідписаний .ipa (артефакт "MitsuriDiary-ios"). Встановити його можна
@@ -16,13 +17,16 @@ on:
   pull_request:
     branches: [master]
   push:
+    branches: [master, 'ci/**']
     tags: ['v*']
+    paths-ignore: ['**.md', 'LICENSE']
 
 permissions:
   contents: write # щоб прикріпити .ipa до релізу при пуші тегу
 
+# Пуш у гілку і PR з тієї ж гілки — одна група: новіший запуск скасовує старіший
 concurrency:
-  group: ios-ipa-${{ github.ref }}
+  group: ios-ipa-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 env:
@@ -47,10 +51,17 @@ jobs:
 
   build-ios:
     needs: test
-    runs-on: macos-15
-    timeout-minutes: 45
+    # macos-15 (arm64) знімав завдання з черги через брак місткості arm64-машин,
+    # macos-14 GitHub уже вивів з обігу. Intel-пул — окремий.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
+      # Найновіший стабільний Xcode, встановлений на образі
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
 
       - uses: subosito/flutter-action@v2
         with:

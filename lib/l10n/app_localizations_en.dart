@@ -269,4 +269,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startupError => 'Couldn\'t start Mitsuri Diary';
+
+  @override
+  String get tagNameHint => 'Tag name';
+
+  @override
+  String get newTag => 'New tag';
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String mergeTagsQuestion(String from, String to) {
+    return 'Tag #$to already exists. Merge #$from into it?';
+  }
+
+  @override
+  String deleteTagQuestion(String tag, int count) {
+    return 'Delete tag #$tag? It will be removed from $count entries. The entries themselves stay.';
+  }
+
+  @override
+  String get manageTags => 'Tags';
+
+  @override
+  String get manageTagsHint => 'Add, rename or delete tags';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String entriesCount(int count) {
+    return 'Entries: $count';
+  }
+
+  @override
+  String get moodStats => 'Mood stats';
+
+  @override
+  String get noEntriesForPeriod => 'No entries for this period';
+
+  @override
+  String get moodTrend => 'Mood over time';
+
+  @override
+  String get moodDistribution => 'How often';
+
+  @override
+  String get moodByTag => 'Mood by tag';
+
+  @override
+  String get periodWeek => 'Week';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get periodYear => 'Year';
+
+  @override
+  String get periodAll => 'All';
+
+  @override
+  String get entriesLabel => 'entries';
+
+  @override
+  String get averageMood => 'average mood';
+
+  @override
+  String get streakDays => 'days in a row';
+
+  @override
+  String get biometricReason => 'Unlock Mitsuri Diary';
+
+  @override
+  String get useBiometrics => 'Use fingerprint / Face ID';
+
+  @override
+  String get biometricUnlock => 'Unlock with biometrics';
+
+  @override
+  String get biometricUnlockHint => 'Fingerprint or Face ID instead of the PIN';
+
+  @override
+  String get dailyReminder => 'Daily reminder';
+
+  @override
+  String dailyReminderAt(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String get dailyReminderHint => 'A nudge to write about your day';
+
+  @override
+  String get dailyReminderTime => 'Reminder time';
+
+  @override
+  String get dailyReminderNotifTitle => '💖 How was your day?';
+
+  @override
+  String get dailyReminderNotifBody => 'Take a minute to write it down in Mitsuri Diary';
 }

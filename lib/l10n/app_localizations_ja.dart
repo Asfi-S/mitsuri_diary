@@ -269,4 +269,105 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startupError => 'Mitsuri Diary を起動できませんでした';
+
+  @override
+  String get tagNameHint => 'タグ名';
+
+  @override
+  String get newTag => '新しいタグ';
+
+  @override
+  String get renameTag => 'タグ名を変更';
+
+  @override
+  String mergeTagsQuestion(String from, String to) {
+    return 'タグ #$to はすでに存在します。#$from を統合しますか？';
+  }
+
+  @override
+  String deleteTagQuestion(String tag, int count) {
+    return 'タグ #$tag を削除しますか？$count 件のエントリーから外されます。エントリー自体は残ります。';
+  }
+
+  @override
+  String get manageTags => 'タグ';
+
+  @override
+  String get manageTagsHint => 'タグの追加・名前変更・削除';
+
+  @override
+  String get noTags => 'タグはまだありません';
+
+  @override
+  String entriesCount(int count) {
+    return 'エントリー: $count';
+  }
+
+  @override
+  String get moodStats => '気分の統計';
+
+  @override
+  String get noEntriesForPeriod => 'この期間のエントリーはありません';
+
+  @override
+  String get moodTrend => '気分の推移';
+
+  @override
+  String get moodDistribution => '頻度';
+
+  @override
+  String get moodByTag => 'タグ別の気分';
+
+  @override
+  String get periodWeek => '週';
+
+  @override
+  String get periodMonth => '月';
+
+  @override
+  String get periodYear => '年';
+
+  @override
+  String get periodAll => 'すべて';
+
+  @override
+  String get entriesLabel => 'エントリー';
+
+  @override
+  String get averageMood => '平均の気分';
+
+  @override
+  String get streakDays => '連続日数';
+
+  @override
+  String get biometricReason => 'Mitsuri Diary のロックを解除';
+
+  @override
+  String get useBiometrics => '指紋 / Face ID を使う';
+
+  @override
+  String get biometricUnlock => '生体認証でロック解除';
+
+  @override
+  String get biometricUnlockHint => 'PINの代わりに指紋または Face ID';
+
+  @override
+  String get dailyReminder => '毎日のリマインダー';
+
+  @override
+  String dailyReminderAt(String time) {
+    return '毎日 $time';
+  }
+
+  @override
+  String get dailyReminderHint => '一日の出来事を書くようお知らせ';
+
+  @override
+  String get dailyReminderTime => 'リマインダーの時刻';
+
+  @override
+  String get dailyReminderNotifTitle => '💖 今日はどんな一日だった？';
+
+  @override
+  String get dailyReminderNotifBody => 'Mitsuri Diary に少し書き留めてみよう';
 }

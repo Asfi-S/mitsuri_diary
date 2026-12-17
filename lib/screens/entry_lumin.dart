@@ -8,6 +8,8 @@ import '../data/asfin_memory.dart';
 import '../utils/date_format.dart';
 
 // 🆕 додаємо
+import '../services/tag_store.dart';
+import '../widgets/tag_name_dialog.dart';
 import '../widgets/tag_selector.dart';
 import '../widgets/mood_picker.dart';
 
@@ -42,9 +44,20 @@ class _EntryLuminState extends State<EntryLumin> {
   // 🆕 Нагадування
   DateTime? _remindAt;
 
-  final List<String> _allTags = const [
-    'life','study','work','idea','dream','love','personal','important'
-  ];
+  /// Збережений список тегів + теги з усіх записів
+  List<String> get _allTags =>
+      mergeTags(TagStore.available(AsfinMemory.getAll()), _selectedTags);
+
+  Future<void> _addTag() async {
+    final t = AppLocalizations.of(context)!;
+    final raw = await showTagNameDialog(context, title: t.newTag);
+    if (raw == null) return;
+    final name = await TagStore.add(raw);
+    if (name == null || !mounted) return;
+    setState(() {
+      if (!_selectedTags.contains(name)) _selectedTags = [..._selectedTags, name];
+    });
+  }
 
   @override
   void initState() {
@@ -323,6 +336,8 @@ class _EntryLuminState extends State<EntryLumin> {
                                 allTags:_allTags,
                                 selected:_selectedTags,
                                 onChanged:(v)=>setState(()=>_selectedTags=v),
+                                onAdd:_addTag,
+                                addTooltip:t.newTag,
                               ),
 
                               const SizedBox(height:18),
